@@ -18,7 +18,7 @@ spring:
     # 支持环境变量配置，默认值用于开发环境
     url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:learning_platform}?useSSL=false&useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
     username: ${DB_USERNAME:root}
-    password: ${DB_PASSWORD:123456}
+    password: ${DB_PASSWORD:your_mysql_password}
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   mvc:
@@ -42,13 +42,13 @@ mybatis:
 app:
   mail:
     # 发件人地址（可通过环境变量 MAIL_USER 覆盖）
-    user: ${MAIL_USER:shiwei_0607@qq.com}
+    user: ${MAIL_USER:your_email}
     # 发件人授权码（可通过环境变量 MAIL_PASSWORD 覆盖）
-    password: ${MAIL_PASSWORD:viovvkgpucktcajj}
+    password: ${MAIL_PASSWORD:your_email_password}
 
   admin:
     # 管理员邀请码（可通过环境变量 ADMIN_INVITE_CODE 覆盖）
-    invite-code: ${ADMIN_INVITE_CODE:TeamWorkClass-2026}
+    invite-code: ${ADMIN_INVITE_CODE:TeamWorkClass-2026} 
   
   # 文件上传配置
   upload:
