@@ -1,10 +1,11 @@
 package com.nchu.learningplatform.entity;
 
-import lombok.Data;
 import java.time.LocalDateTime;
+import lombok.Data;
 
 @Data
 public class Post {
+
     private Long id;
     private Long userId;
     private String title;
@@ -24,7 +25,7 @@ public class Post {
     private Boolean isResolved;
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
-    
+
     // 关联信息（不存储在数据库）
     private String username;
     private String avatarUrl;
@@ -32,4 +33,3 @@ public class Post {
     private Boolean isLiked; // 当前用户是否已点赞
     private Boolean isFavorited; // 当前用户是否已收藏
 }
-

@@ -10,4 +10,3 @@ public interface FavoriteMapper {
     Favorite findByPostIdAndUserId(@Param("postId") Long postId, @Param("userId") Long userId);
     int delete(@Param("postId") Long postId, @Param("userId") Long userId);
 }
-

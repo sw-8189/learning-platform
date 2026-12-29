@@ -1,11 +1,11 @@
 package com.nchu.learningplatform.util;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * PasswordUtils 单元测试
@@ -119,7 +119,7 @@ class PasswordUtilsTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"abc123", "ABC123", "a1b2c3", "123abc", "AbC123"})
+    @ValueSource(strings = { "abc123", "ABC123", "a1b2c3", "123abc", "AbC123" })
     @DisplayName("测试密码强度验证 - 参数化测试：各种有效密码格式")
     void testIsPasswordStrong_ValidFormats(String password) {
         // Act
@@ -178,7 +178,7 @@ class PasswordUtilsTest {
         String hint = PasswordUtils.getPasswordStrengthHint(password);
 
         // Assert
-        assertEquals("密码长度至少6位", hint);
+        assertEquals("密码长度至少 6 位", hint);
     }
 
     @Test
@@ -265,4 +265,3 @@ class PasswordUtilsTest {
         assertFalse(result, "null存储密码不应该匹配");
     }
 }
-

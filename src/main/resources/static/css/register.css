@@ -1,20 +1,20 @@
 /* 注册页面专用样式 */
 
 /* 邮箱验证码输入框图标垂直居中优化 */
-.register-page .input-wrapper[style*="display: flex"] {
+.register-page .input-wrapper[style*='display: flex'] {
     display: flex !important;
     gap: 0.75rem;
     align-items: stretch;
 }
 
-.register-page .input-wrapper[style*="display: flex"] > div[style*="flex: 1"] {
+.register-page .input-wrapper[style*='display: flex'] > div[style*='flex: 1'] {
     flex: 1;
     position: relative;
     display: flex;
     align-items: center;
 }
 
-.register-page .input-wrapper[style*="display: flex"] .input-icon {
+.register-page .input-wrapper[style*='display: flex'] .input-icon {
     position: absolute;
     left: 0.9rem;
     top: 50%;
@@ -25,7 +25,7 @@
     pointer-events: none;
 }
 
-.register-page .input-wrapper[style*="display: flex"] .form-input {
+.register-page .input-wrapper[style*='display: flex'] .form-input {
     padding-left: 2.5rem;
     width: 100%;
 }
@@ -41,7 +41,10 @@
     border-radius: 0.6rem;
     font-weight: 500;
     font-size: 0.9rem;
-    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease; /* 只过渡颜色，不过渡尺寸 */
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease; /* 只过渡颜色，不过渡尺寸 */
     background: #f7fafc;
     border: 1.5px solid #cbd5e0;
     color: #4a5568;
@@ -114,11 +117,11 @@
         max-width: 95%;
         padding: 1.5rem 1.25rem;
     }
-    
+
     .register-page .form-group {
         margin-bottom: 1.25rem;
     }
-    
+
     .register-page .form-section {
         margin-top: 1.5rem;
         padding-top: 1.5rem;
@@ -129,7 +132,7 @@
     .register-page .register-card-narrow {
         padding: 1.25rem 1rem;
     }
-    
+
     .register-page #sendCodeBtn {
         min-width: 100px;
         padding: 0.65rem 1.25rem;
@@ -137,3 +140,45 @@
     }
 }
 
+.code-row {
+    display: flex;
+    gap: 0.75rem;
+    align-items: stretch;
+}
+.code-field {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.code-icon {
+    position: absolute;
+    left: 0.9rem;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1;
+}
+.code-input {
+    padding-left: 2.5rem;
+}
+.code-send {
+    padding: 0.75rem 1.5rem;
+    white-space: nowrap;
+    min-width: 120px;
+    align-self: stretch;
+    height: auto;
+}
+.form-note {
+    margin-top: 0.5rem;
+    color: #718096;
+    font-size: 0.875rem;
+}
+.invite-group {
+    margin-top: 0.75rem;
+    display: none;
+}
+.invite-note {
+    margin-top: 0.35rem;
+    color: #718096;
+    font-size: 0.85rem;
+}

@@ -19,6 +19,7 @@
             useGeneratedKeys="true" keyProperty="id">
         INSERT INTO study_check_in (user_id, check_in_date, study_minutes, note)
         VALUES (#{userId}, #{checkInDate}, #{studyMinutes}, #{note})
+        ON DUPLICATE KEY UPDATE id=id
     </insert>
 
     <update id="update" parameterType="com.nchu.learningplatform.entity.StudyCheckIn">

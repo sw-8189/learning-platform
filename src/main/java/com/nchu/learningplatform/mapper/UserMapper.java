@@ -1,16 +1,13 @@
-// learning-platform/src/main/java/com/nchu/learningplatform/mapper/UserMapper.java
 package com.nchu.learningplatform.mapper;
 
 import com.nchu.learningplatform.entity.User;
+import java.util.List;
+import java.util.Map;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
-import java.util.List;
-import java.util.Map;
-
 @Mapper
 public interface UserMapper {
-
     int insert(User user);
 
     User findByUsername(@Param("username") String username);
@@ -28,9 +25,7 @@ public interface UserMapper {
     int updatePassword(@Param("userId") Long userId, @Param("newPassword") String newPassword);
 
     // 管理员功能：分页查询用户列表
-    List<User> pageQueryUser(@Param("offset") int offset, 
-                             @Param("size") int size, 
-                             @Param("keyword") String keyword);
+    List<User> pageQueryUser(@Param("offset") int offset, @Param("size") int size, @Param("keyword") String keyword);
 
     // 管理员功能：统计用户总数
     long countUser(@Param("keyword") String keyword);
@@ -49,4 +44,5 @@ public interface UserMapper {
 
     // 按月统计注册用户数
     List<Map<String, Object>> countUsersByMonth();
+    Map<String, Object> findSupportAgent(@Param("userId") long userId);
 }

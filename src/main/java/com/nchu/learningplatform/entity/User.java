@@ -1,14 +1,18 @@
 package com.nchu.learningplatform.entity;
 
-import lombok.Data;
-
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.LocalDateTime;
+import lombok.Data;
 
 @Data
 public class User {
+
     private Long id;
     private String username;
+
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
+
     private String phone;
     private String email;
     private String avatarUrl;

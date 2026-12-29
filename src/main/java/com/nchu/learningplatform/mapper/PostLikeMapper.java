@@ -10,4 +10,3 @@ public interface PostLikeMapper {
     PostLike findByPostIdAndUserId(@Param("postId") Long postId, @Param("userId") Long userId);
     int delete(@Param("postId") Long postId, @Param("userId") Long userId);
 }
-

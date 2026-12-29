@@ -1,12 +1,18 @@
-// learning-platform/src/main/java/com/nchu/learningplatform/service/CourseService.java
 package com.nchu.learningplatform.service;
 
 import com.nchu.learningplatform.dto.PageResult;
 import com.nchu.learningplatform.entity.Course;
+import java.util.List;
 
 public interface CourseService {
-
-    PageResult<Course> pageQuery(Integer page, Integer size, String keyword, String learningPreference, String courseInterest, String learningGoal);
+    PageResult<Course> pageQuery(
+        Integer page,
+        Integer size,
+        String keyword,
+        String learningPreference,
+        String courseInterest,
+        String learningGoal
+    );
 
     Course getById(Long id);
 
@@ -15,4 +21,5 @@ public interface CourseService {
     void quitCourse(Long userId, Long courseId);
 
     PageResult<Course> getRecommendedCourses(Long userId, Integer page, Integer size);
+    List<Course> getEnrolledCourses(Long userId);
 }

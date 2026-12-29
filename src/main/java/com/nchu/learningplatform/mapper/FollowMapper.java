@@ -1,9 +1,9 @@
 package com.nchu.learningplatform.mapper;
 
 import com.nchu.learningplatform.entity.Follow;
+import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import java.util.List;
 
 @Mapper
 public interface FollowMapper {
@@ -15,4 +15,3 @@ public interface FollowMapper {
     int countFollowing(@Param("userId") Long userId);
     int countFollowers(@Param("userId") Long userId);
 }
-

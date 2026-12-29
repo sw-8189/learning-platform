@@ -1,5 +1,5 @@
 // ================== 主界面功能 ==================
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     // 初始化Vue应用
     new Vue({
         el: '#app',
@@ -14,13 +14,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 learningPreference: [],
                 courseInterest: [],
                 learningGoal: '',
-                avatarUrl: ''
+                avatarUrl: '',
             },
             avatarFile: null, // 新增：保存选中的文件
             passwordForm: {
                 oldPassword: '',
                 newPassword: '',
-                confirmNewPassword: ''
+                confirmNewPassword: '',
             },
             updateMessage: '',
             updateError: '',
@@ -32,7 +32,7 @@ document.addEventListener('DOMContentLoaded', function() {
             totalPages: 1,
             pageSize: 8,
             searchKeyword: '',
-            token: localStorage.getItem('token')
+            token: localStorage.getItem('token'),
         },
         mounted() {
             this.loadUserProfile();
@@ -40,7 +40,6 @@ document.addEventListener('DOMContentLoaded', function() {
             this.loadMyCourses();
         },
         methods: {
-
             switchTab(tab) {
                 this.activeTab = tab;
                 if (tab === 'profile') {
@@ -53,7 +52,7 @@ document.addEventListener('DOMContentLoaded', function() {
             async loadUserProfile() {
                 try {
                     const response = await axios.get('/api/users/me', {
-                        headers: { Authorization: this.token }
+                        headers: { Authorization: this.token },
                     });
                     this.user = response.data;
                     // 初始化编辑表单
@@ -64,7 +63,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         learningPreference: this.user.learningPreference ? this.user.learningPreference.split(',') : [],
                         courseInterest: this.user.courseInterest ? this.user.courseInterest.split(',') : [],
                         learningGoal: this.user.learningGoal || '',
-                        avatarUrl: this.user.avatarUrl || '/image/avatar/default-avatar.png'
+                        avatarUrl: this.user.avatarUrl || '/image/avatar/default-avatar.png',
                     };
                 } catch (error) {
                     console.error('获取用户信息失败:', error);
@@ -79,14 +78,14 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 // 检查文件大小（限制为2MB）
                 if (file.size > 2 * 1024 * 1024) {
-                    alert('File size cannot exceed 2MB');
+                    alert('文件大小不能超过 2 MB');
                     return;
                 }
 
                 // 预览头像
                 this.avatarFile = file;
                 const reader = new FileReader();
-                reader.onload = e => {
+                reader.onload = (e) => {
                     this.editUser.avatarUrl = e.target.result; // 仅用于预览
                 };
                 reader.readAsDataURL(file);
@@ -103,8 +102,8 @@ document.addEventListener('DOMContentLoaded', function() {
                         const res = await axios.post('/api/users/me/avatar', form, {
                             headers: {
                                 Authorization: this.token,
-                                'Content-Type': 'multipart/form-data'
-                            }
+                                'Content-Type': 'multipart/form-data',
+                            },
                         });
                         avatarPath = res.data.avatarUrl;
                     }
@@ -118,72 +117,79 @@ document.addEventListener('DOMContentLoaded', function() {
                             : this.editUser.learningPreference,
                         courseInterest: Array.isArray(this.editUser.courseInterest)
                             ? this.editUser.courseInterest.join(',')
-                            : this.editUser.courseInterest
+                            : this.editUser.courseInterest,
                     };
 
                     // 如果 avatarUrl 看起来像 data:，不要提交（附加客户端防护）
                     if (typeof userData.avatarUrl === 'string' && userData.avatarUrl.startsWith('data:')) {
-                        alert('Avatar preview data cannot be saved directly. Please upload the avatar file before saving.');
+                        alert('请先上传头像文件，再保存个人资料。');
                         return;
                     }
 
                     await axios.put('/api/users/me', userData, {
-                        headers: { Authorization: this.token }
+                        headers: { Authorization: this.token },
                     });
 
-                    this.updateMessage = 'Profile updated successfully';
+                    this.updateMessage = '个人资料已更新';
                     this.updateError = '';
 
                     // 更新展示
                     Object.assign(this.user, {
                         ...userData,
-                        avatarUrl: userData.avatarUrl || this.user.avatarUrl
+                        avatarUrl: userData.avatarUrl || this.user.avatarUrl,
                     });
 
                     // 清空临时文件
                     this.avatarFile = null;
 
-                    setTimeout(() => { this.updateMessage = ''; }, 3000);
+                    setTimeout(() => {
+                        this.updateMessage = '';
+                    }, 3000);
                 } catch (error) {
-                    this.updateError = error.response?.data?.message || 'Failed to update profile';
+                    this.updateError = error.response?.data?.message || '更新个人资料失败';
                     this.updateMessage = '';
                 }
             },
 
-
             async updatePassword() {
                 const { oldPassword, newPassword, confirmNewPassword } = this.passwordForm;
                 if (!oldPassword || !newPassword || !confirmNewPassword) {
-                    this.passwordError = 'Please complete all password fields';
+                    this.passwordError = '请填写所有密码字段';
                     return;
                 }
                 if (newPassword !== confirmNewPassword) {
-                    this.passwordError = 'The two new passwords do not match';
+                    this.passwordError = '两次输入的新密码不一致';
                     return;
                 }
                 // 密码规则：至少6位，必须包含字母和数字
                 const pwdRegex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{6,}$/;
                 if (!pwdRegex.test(newPassword)) {
-                    this.passwordError = 'The new password must be at least 6 characters and include both letters and numbers';
+                    this.passwordError = '新密码至少 6 位，需同时包含字母和数字';
                     return;
                 }
 
                 try {
-                    await axios.put('/api/users/me/password', {
-                        oldPassword,
-                        newPassword
-                    }, {
-                        headers: { Authorization: this.token }
-                    });
-                    this.passwordMessage = 'Password updated successfully';
+                    await axios.put(
+                        '/api/users/me/password',
+                        {
+                            oldPassword,
+                            newPassword,
+                        },
+                        {
+                            headers: { Authorization: this.token },
+                        }
+                    );
+                    this.passwordMessage = '密码修改成功';
                     this.passwordError = '';
                     // 清空表单
                     this.passwordForm.oldPassword = '';
                     this.passwordForm.newPassword = '';
                     this.passwordForm.confirmNewPassword = '';
-                    setTimeout(() => { this.passwordMessage = ''; }, 3000);
+                    setTimeout(() => {
+                        this.passwordMessage = '';
+                    }, 3000);
                 } catch (error) {
-                    this.passwordError = error.response?.data?.message || 'Failed to update password';
+                    this.passwordError = error.response?.data?.message || '修改密码失败';
                     this.passwordMessage = '';
                 }
             },
@@ -194,8 +200,8 @@ document.addEventListener('DOMContentLoaded', function() {
                         params: {
                             page: this.currentPage,
                             size: this.pageSize,
-                            keyword: this.searchKeyword
-                        }
+                            keyword: this.searchKeyword,
+                        },
                     });
                     this.courses = response.data.records;
                     this.totalPages = Math.ceil(response.data.total / this.pageSize);
@@ -207,7 +213,7 @@ document.addEventListener('DOMContentLoaded', function() {
             async loadMyCourses() {
                 try {
                     const response = await axios.get('/api/users/me/courses', {
-                        headers: { Authorization: this.token }
+                        headers: { Authorization: this.token },
                     });
                     this.myCourses = response.data;
                 } catch (error) {
@@ -217,13 +223,17 @@ document.addEventListener('DOMContentLoaded', function() {
 
             async joinCourse(courseId) {
                 try {
-                    const response = await axios.post(`/api/courses/${courseId}/join`, {}, {
-                        headers: { Authorization: this.token }
-                    });
-                    alert('Course joined successfully');
+                    const response = await axios.post(
+                        `/api/courses/${courseId}/join`,
+                        {},
+                        {
+                            headers: { Authorization: this.token },
+                        }
+                    );
+                    alert('已加入课程');
                     this.loadMyCourses(); // 重新加载我的课程
                 } catch (error) {
-                    alert(error.response?.data?.message || 'Failed to join course');
+                    alert(error.response?.data?.message || '加入课程失败');
                 }
             },
             searchCourses() {
@@ -245,15 +255,21 @@ document.addEventListener('DOMContentLoaded', function() {
             async logout() {
                 try {
                     if (this.token) {
-                        await axios.post('/api/auth/logout', {}, {
-                            headers: { Authorization: this.token }
-                        });
+                        await axios.post(
+                            '/api/auth/logout',
+                            {},
+                            {
+                                headers: { Authorization: this.token },
+                            }
+                        );
                     }
-                } catch (e) { /* ignore */ }
+                } catch (e) {
+                    /* ignore */
+                }
                 localStorage.removeItem('token');
-                alert('Logged out');
+                alert('已退出登录');
                 window.location.href = 'login.html';
-            }
-        }
+            },
+        },
     });
 });

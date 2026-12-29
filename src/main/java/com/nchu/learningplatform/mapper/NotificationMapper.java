@@ -1,9 +1,9 @@
 package com.nchu.learningplatform.mapper;
 
 import com.nchu.learningplatform.entity.Notification;
+import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import java.util.List;
 
 @Mapper
 public interface NotificationMapper {
@@ -13,4 +13,3 @@ public interface NotificationMapper {
     int markAsRead(@Param("id") Long id);
     int markAllAsRead(@Param("userId") Long userId);
 }
-

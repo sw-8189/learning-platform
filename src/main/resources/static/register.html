@@ -1,1286 +1,652 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart Learning Platform - User Registration</title>
-    <link rel="stylesheet" href="/css/style.css">
-    <link rel="stylesheet" href="/css/register.css">
-    <link rel="icon"
-          href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
-</head>
-<body class="register-page">
-<!-- Navigation: Back to Home only -->
-<nav class="navbar">
-    <div class="nav-container">
-        <div class="nav-brand">
-            <div class="logo">
-                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-                    <rect width="32" height="32" rx="8" fill="#3182ce"/>
-                    <path d="M8 10h16v2H8v-2zm0 4h16v2H8v-2zm0 4h12v2H8v-2z" fill="white"/>
-                    <circle cx="24" cy="8" r="3" fill="#ed8936"/>
-                </svg>
-            </div>
-            <span class="brand-text">Smart Learning Platform</span>
-        </div>
-
-        <ul class="nav-menu" id="navMenu">
-            <li><a href="index.html" class="nav-link">Back to Home</a></li>
-        </ul>
-
-        <div class="hamburger" id="hamburger">
-            <span></span><span></span><span></span>
-        </div>
-    </div>
-</nav>
-
-<main class="main-content">
-    <div class="container">
-        <div class="register-card register-card-narrow">
-            <div class="card-header register-header-center">
-                <h1 class="form-title main-register-title">User Registration</h1>
-                <p class="form-subtitle">Join Smart Learning Platform and start your systematic learning journey</p>
-            </div>
-
-            <form class="register-form" id="registerForm" novalidate>
-                <!-- Basic Information Section -->
-                <div class="form-section">
-                    <h2 class="section-title section-title-primary">Basic Information</h2>
-
-                    <!-- Avatar Upload (Optional) -->
-                    <div class="form-group avatar-group">
-                        <label class="form-label">Avatar (Optional)</label>
-                        <div class="avatar-upload-container">
-                            <div class="avatar-upload" id="avatarUpload">
-                                <div class="avatar-preview" id="avatarPreview">
-                                    <!-- Default avatar icon -->
-                                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
-                                        <circle cx="12" cy="12" r="10" stroke="#a0aec0" stroke-width="2"/>
-                                        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4z"
-                                              fill="#a0aec0"/>
-                                        <path d="M6 20v-2c0-2.21 1.79-4 4-4h4c2.21 0 4 1.79 4 4v2" fill="#a0aec0"/>
-                                    </svg>
-                                </div>
-                                <input type="file" id="avatar" name="avatar" accept="image/*" class="avatar-input">
-                                <div class="avatar-overlay">
-                                    <span class="upload-text">Click to Upload</span>
-                                </div>
-                                <div class="avatar-remove" id="avatarRemove" style="display: none;">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                                        <line x1="18" y1="6" x2="6" y2="18" stroke="#e53e3e" stroke-width="2"/>
-                                        <line x1="6" y1="6" x2="18" y2="18" stroke="#e53e3e" stroke-width="2"/>
-                                    </svg>
-                                </div>
-                            </div>
-                            <div class="avatar-hint">Supports JPG, PNG formats, file size up to 2MB. Default avatar will be used if not uploaded.</div>
-                                <div class="avatar-feedback" id="avatarFeedback" role="status" aria-live="polite"></div>
-                        </div>
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>智慧学习平台 - 用户注册</title>
+        <link rel="stylesheet" href="/css/style.css" />
+        <link rel="stylesheet" href="/css/register.css" />
+        <link
+            rel="icon"
+            href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>"
+        />
+    </head>
+    <body class="register-page">
+        <!-- 导航栏：注册页只保留返回首页 -->
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-brand">
+                    <div class="logo">
+                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                            <rect width="32" height="32" rx="8" fill="#3182ce" />
+                            <path d="M8 10h16v2H8v-2zm0 4h16v2H8v-2zm0 4h12v2H8v-2z" fill="white" />
+                            <circle cx="24" cy="8" r="3" fill="#ed8936" />
+                        </svg>
                     </div>
-
-                    <!-- Username -->
-                    <div class="form-group">
-                        <div class="input-container">
-                            <label for="username" class="form-label">Username <span class="required">*</span></label>
-                            <div class="input-wrapper">
-                                <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none">
-                                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4z"
-                                          stroke="#a0aec0" stroke-width="2"/>
-                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"
-                                          stroke="#a0aec0" stroke-width="2"/>
-                                </svg>
-                                <input type="text" id="username" name="username" class="form-input"
-                                       placeholder="Enter username" autocomplete="username">
-                                <div class="input-status" id="usernameStatus"></div>
-                            </div>
-                            <div class="input-hint">4-20 characters, supports letters, numbers, underscores</div>
-                        </div>
-                    </div>
-
-                    <!-- Phone -->
-                    <div class="form-group">
-                        <div class="input-container">
-                            <label for="phone" class="form-label">Phone <span class="required">*</span></label>
-                            <div class="input-wrapper">
-                                <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none">
-                                    <rect x="4" y="3" width="16" height="18" rx="2" ry="2"
-                                          stroke="#a0aec0" stroke-width="2"/>
-                                    <circle cx="12" cy="18" r="1" fill="#a0aec0"/>
-                                </svg>
-                                <input type="tel" id="phone" name="phone" class="form-input"
-                                       placeholder="Enter 11-digit phone number" autocomplete="tel">
-                                <div class="input-status" id="phoneStatus"></div>
-                            </div>
-                            <div class="input-hint">Please enter a valid 11-digit phone number</div>
-                        </div>
-                    </div>
-
-                    <!-- Email -->
-                    <div class="form-group">
-                        <div class="input-container">
-                            <label for="email" class="form-label">Email <span class="required">*</span></label>
-                            <div class="input-wrapper">
-                                <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none">
-                                    <rect x="3" y="5" width="18" height="14" rx="2" ry="2"
-                                          stroke="#a0aec0" stroke-width="2"/>
-                                    <path d="M4 7l8 6 8-6" stroke="#a0aec0" stroke-width="2"/>
-                                </svg>
-                                <input type="email" id="email" name="email" class="form-input"
-                                       placeholder="Enter your email" autocomplete="email">
-                                <div class="input-status" id="emailStatus"></div>
-                            </div>
-                            <div class="input-hint">Will be used to receive important information such as course notifications</div>
-                        </div>
-                    </div>
-
-                    <!-- Email Verification Code -->
-                    <div class="form-group">
-                        <div class="input-container">
-                            <label for="emailCode" class="form-label">Email Verification Code <span class="required">*</span></label>
-                            <div class="input-wrapper" style="display: flex; gap: 0.75rem; align-items: stretch;">
-                                <div style="flex: 1; position: relative; display: flex; align-items: center;">
-                                    <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" style="position: absolute; left: 0.9rem; top: 50%; transform: translateY(-50%); z-index: 1;">
-                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"
-                                              stroke="#a0aec0" stroke-width="2"/>
-                                        <circle cx="12" cy="16" r="1" stroke="#a0aec0" stroke-width="2"/>
-                                        <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="#a0aec0" stroke-width="2"/>
-                                    </svg>
-                                    <input type="text" id="emailCode" name="emailCode" class="form-input"
-                                           placeholder="Enter verification code" maxlength="6" style="padding-left: 2.5rem;">
-                                    <div class="input-status" id="emailCodeStatus"></div>
-                                </div>
-                                <button type="button" id="sendCodeBtn" class="btn btn-secondary" 
-                                        style="padding: 0.75rem 1.5rem; white-space: nowrap; min-width: 120px; align-self: stretch; height: auto;">
-                                    Send Code
-                                </button>
-                            </div>
-                            <div class="input-hint">Verification code will be sent to your email, valid for 5 minutes</div>
-                        </div>
-                    </div>
-
-                    <!-- Password -->
-                    <div class="form-group">
-                        <div class="input-container">
-                            <label for="password" class="form-label">Password <span class="required">*</span></label>
-                            <div class="input-wrapper">
-                                <input type="password" id="password" name="password" class="form-input no-leading-icon"
-                                       placeholder="Enter password" autocomplete="new-password">
-                                <div class="input-status" id="passwordStatus"></div>
-                                <button type="button" id="passwordToggle" class="toggle-btn" aria-label="Toggle password visibility">
-                                    <svg class="eye-icon eye-show" width="18" height="18" viewBox="0 0 24 24" fill="none">
-                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"
-                                              stroke="currentColor" stroke-width="2"/>
-                                        <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
-                                    </svg>
-                                    <svg class="eye-icon eye-hide" width="18" height="18" viewBox="0 0 24 24" fill="none" style="display: none;">
-                                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                        <line x1="1" y1="1" x2="23" y2="23" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                                    </svg>
-                                </button>
-                            </div>
-                            <div class="input-hint">At least 6 characters, must contain both letters and numbers</div>
-                            <div class="password-feedback" id="passwordFeedback">
-                                <div class="password-strength">
-                                    <div class="strength-bar">
-                                        <span id="passwordStrengthBar"></span>
-                                    </div>
-                                    <span class="strength-text" id="passwordStrengthText">Security: Weak</span>
-                                </div>
-                                <ul class="password-rules">
-                                    <li data-rule="length">At least 6 characters</li>
-                                    <li data-rule="letter">Contains letters</li>
-                                    <li data-rule="number">Contains numbers</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Confirm Password -->
-                    <div class="form-group">
-                        <div class="input-container">
-                            <label for="confirmPassword" class="form-label">Confirm Password <span class="required">*</span></label>
-                            <div class="input-wrapper">
-                                <input type="password" id="confirmPassword" name="confirmPassword" class="form-input no-leading-icon"
-                                       placeholder="Re-enter password" autocomplete="new-password">
-                                <div class="input-status" id="confirmPasswordStatus"></div>
-                                <button type="button" id="confirmPasswordToggle" class="toggle-btn" aria-label="Toggle password visibility">
-                                    <svg class="eye-icon eye-show" width="18" height="18" viewBox="0 0 24 24" fill="none">
-                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"
-                                              stroke="currentColor" stroke-width="2"/>
-                                        <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
-                                    </svg>
-                                    <svg class="eye-icon eye-hide" width="18" height="18" viewBox="0 0 24 24" fill="none" style="display: none;">
-                                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                        <line x1="1" y1="1" x2="23" y2="23" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                                    </svg>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Gender -->
-                    <div class="form-group">
-                        <div class="input-container">
-                            <label class="form-label">Gender <span class="required">*</span></label>
-                            <div class="radio-group">
-                                <label class="radio-item">
-                                    <input type="radio" name="gender" value="Male">
-                                    <span>Male</span>
-                                </label>
-                                <label class="radio-item">
-                                    <input type="radio" name="gender" value="Female">
-                                    <span>Female</span>
-                                </label>
-                                <label class="radio-item">
-                                    <input type="radio" name="gender" value="Prefer not to say">
-                                    <span>Prefer not to say</span>
-                                </label>
-                            </div>
-                        </div>
-                    </div>
+                    <span class="brand-text">智慧学习平台</span>
                 </div>
 
-                <!-- Learning Information Section -->
-                <div class="form-section">
-                    <h2 class="section-title section-title-primary">Learning Information</h2>
-
-                    <!-- Learning Preferences (Multiple Choice) -->
-                    <div class="form-group">
-                        <label class="form-label">Learning Preferences <span class="required">*</span> (Multiple choice)</label>
-                        <div class="checkbox-group grid-3">
-                            <label class="checkbox-item">
-                                <input type="checkbox" name="learningPreference" value="Visual Learning">
-                                <span>Visual Learning</span>
-                            </label>
-                            <label class="checkbox-item">
-                                <input type="checkbox" name="learningPreference" value="Auditory Learning">
-                                <span>Auditory Learning</span>
-                            </label>
-                            <label class="checkbox-item">
-                                <input type="checkbox" name="learningPreference" value="Hands-on Practice">
-                                <span>Hands-on Practice</span>
-                            </label>
-                            <label class="checkbox-item">
-                                <input type="checkbox" name="learningPreference" value="Reading & Writing">
-                                <span>Reading & Writing</span>
-                            </label>
-                            <label class="checkbox-item">
-                                <input type="checkbox" name="learningPreference" value="Social Learning">
-                                <span>Social Learning</span>
-                            </label>
-                            <label class="checkbox-item">
-                                <input type="checkbox" name="learningPreference" value="Independent Learning">
-                                <span>Independent Learning</span>
-                            </label>
-                        </div>
-                    </div>
-
-                    <!-- Course Interests (Multiple Choice) -->
-                    <div class="form-group">
-                        <label class="form-label">Course Interests <span class="required">*</span> (Multiple choice)</label>
-                        <div class="checkbox-group grid-3">
-                            <label class="checkbox-item">
-                                <input type="checkbox" name="courseInterest" value="Programming Development">
-                                <span>Programming Development</span>
-                            </label>
-                            <label class="checkbox-item">
-                                <input type="checkbox" name="courseInterest" value="Frontend Development">
-                                <span>Frontend Development</span>
-                            </label>
-                            <label class="checkbox-item">
-                                <input type="checkbox" name="courseInterest" value="Data Science">
-                                <span>Data Science</span>
-                            </label>
-                            <label class="checkbox-item">
-                                <input type="checkbox" name="courseInterest" value="Artificial Intelligence">
-                                <span>Artificial Intelligence</span>
-                            </label>
-                            <label class="checkbox-item">
-                                <input type="checkbox" name="courseInterest" value="Design & Creativity">
-                                <span>Design & Creativity</span>
-                            </label>
-                            <label class="checkbox-item">
-                                <input type="checkbox" name="courseInterest" value="Business Management">
-                                <span>Business Management</span>
-                            </label>
-                            <label class="checkbox-item">
-                                <input type="checkbox" name="courseInterest" value="Professional Skills">
-                                <span>Professional Skills</span>
-                            </label>
-                        </div>
-                    </div>
-
-                    <!-- Learning Goals (Single Choice) -->
-                    <div class="form-group">
-                        <label class="form-label">Learning Goal <span class="required">*</span></label>
-                        <div class="radio-group grid-4">
-                            <label class="radio-item">
-                                <input type="radio" name="learningGoal" value="Career Advancement">
-                                <span>Career Advancement</span>
-                            </label>
-                            <label class="radio-item">
-                                <input type="radio" name="learningGoal" value="Skill Expansion">
-                                <span>Skill Expansion</span>
-                            </label>
-                            <label class="radio-item">
-                                <input type="radio" name="learningGoal" value="Academic Advancement">
-                                <span>Academic Advancement</span>
-                            </label>
-                            <label class="radio-item">
-                                <input type="radio" name="learningGoal" value="Hobby & Interest">
-                                <span>Hobby & Interest</span>
-                            </label>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Account Type Selection -->
-                <div class="form-section">
-                    <h2 class="section-title section-title-primary">Account Type</h2>
-                    
-                    <div class="form-group">
-                        <label class="form-label">Select Account Type <span class="required">*</span></label>
-                        <div class="radio-group">
-                            <label class="radio-item">
-                                <input type="radio" name="userRole" value="USER" checked>
-                                <span>Regular User</span>
-                            </label>
-                            <label class="radio-item">
-                                <input type="radio" name="userRole" value="ADMIN">
-                                <span>Administrator</span>
-                            </label>
-                        </div>
-                        <p class="form-hint" style="margin-top: 0.5rem; color: #718096; font-size: 0.875rem;">
-                            Selecting administrator role requires platform verification. Default registration is as regular user.
-                        </p>
-                        <div class="form-group" id="adminInviteContainer" style="margin-top: 0.75rem; display: none;">
-                            <label for="adminInviteCode" class="form-label">
-                                Administrator Invite Code
-                                <button type="button" class="icon-help" id="adminInviteHelp" aria-label="Administrator Invite Code Help">?</button>
-                            </label>
-                            <input 
-                                type="text" 
-                                id="adminInviteCode" 
-                                class="form-input" 
-                                placeholder="Enter the administrator invite code provided by the platform">
-                            <p class="form-hint" style="margin-top: 0.35rem; color: #718096; font-size: 0.85rem;">
-                                Only for administrators authorized by the platform. Contact platform administrator if needed.
-                            </p>
-                            <div class="admin-invite-tip" id="adminInviteTip">
-                                The administrator invite code is configured in the backend <code>src/main/resources/application.yml</code> under
-                                <code>app.admin.invite-code</code>. The default local value is <strong>TeamWorkClass-2026</strong>.
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Agreement & Submit -->
-                <div class="form-section">
-                    <div class="agreement">
-                        <label class="checkbox-item">
-                            <input type="checkbox" id="agreement">
-                            <span>I have read and agree to the <a href="https://zhuanlan.zhihu.com/p/421832962" target="_blank" class="link">User Agreement</a> and <a href="https://blog.csdn.net/weixin_55553121/article/details/120492101" target="_blank" class="link">Privacy Policy</a></span>
-                        </label>
-                    </div>
-
-                    <div class="form-actions form-actions-centered">
-                        <button type="submit" class="btn btn-primary" id="submitBtn">Register</button>
-                        <button type="reset" class="btn btn-secondary" id="resetBtn">Reset</button>
-                    </div>
-
-                    <div class="form-footer">
-                        <p>Already have an account? <a href="login.html" class="login-link">Login Now</a></p>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-</main>
-
-<footer class="footer">
-    <div class="container">
-        <div class="footer-content">
-            <div class="footer-section">
-                <h3 class="footer-title">Smart Learning Platform</h3>
-                <p class="footer-desc">Committed to providing quality online education services for learners worldwide, making knowledge accessible.</p>
-            </div>
-
-            <div class="footer-section">
-                <h4 class="footer-subtitle">Contact Us</h4>
-                <div class="contact-info">
-                    <p>📞 Hotline: 400-123-4567</p>
-                    <p>📧 Email: service@example.com</p>
-                    <p>🕒 Service Hours: 9:00-21:00</p>
-                </div>
-            </div>
-
-            <div class="footer-section">
-                <h4 class="footer-subtitle">Important Links</h4>
-                <ul class="footer-links">
-                    <li><a href="https://www.nchu.edu.cn/" class="footer-link" target="_blank"
-                           rel="noopener noreferrer">About Us</a></li>
-                    <li><a href="https://www.nchu.edu.cn/" class="footer-link" target="_blank"
-                           rel="noopener noreferrer">Terms of Service</a></li>
-                    <li><a href="https://www.nchu.edu.cn/" class="footer-link" target="_blank"
-                           rel="noopener noreferrer">Privacy Policy</a></li>
-                    <li><a href="https://www.nchu.edu.cn/" class="footer-link" target="_blank"
-                           rel="noopener noreferrer">Partner Institutions</a></li>
+                <ul class="nav-menu" id="navMenu">
+                    <li><a href="index.html" class="nav-link">返回首页</a></li>
                 </ul>
+
+                <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
             </div>
-        </div>
+        </nav>
 
-        <div class="footer-bottom">
-            <p class="copyright">© 2025 Smart Learning Platform. All rights reserved.</p>
-        </div>
-    </div>
-</footer>
+        <main class="main-content">
+            <div class="container">
+                <div class="register-card register-card-narrow">
+                    <div class="card-header register-header-center">
+                        <h1 class="form-title main-register-title">用户注册</h1>
+                        <p class="form-subtitle">加入智慧学习平台，开启系统化的学习之旅</p>
+                    </div>
 
-<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+                    <form class="register-form" id="registerForm" novalidate>
+                        <!-- 基本信息区 -->
+                        <div class="form-section">
+                            <h2 class="section-title section-title-primary">基本信息</h2>
 
-<script>
-// 在script.js加载之前就标记表单已处理，防止重复绑定
-(function() {
-    // 重置Register成功标志（防止之前的Register状态影响新页面）
-    window.registrationSuccess = false;
-    
-    // 立即执行函数，在DOM加载前就设置标记
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function() {
-            const form = document.getElementById('registerForm');
-            if (form) {
-                form.setAttribute('data-submit-handled', 'true');
-                // 确保移除之前的Register标记
-                form.removeAttribute('data-registered');
-            }
-        });
-    } else {
-        // DOM已经加载完成
-        const form = document.getElementById('registerForm');
-        if (form) {
-            form.setAttribute('data-submit-handled', 'true');
-            // 确保移除之前的Register标记
-            form.removeAttribute('data-registered');
-        }
-    }
-})();
-</script>
+                            <!-- 头像上传（可选） -->
+                            <div class="form-group avatar-group">
+                                <label class="form-label">头像（可选）</label>
+                                <div class="avatar-upload-container">
+                                    <div class="avatar-upload" id="avatarUpload">
+                                        <div class="avatar-preview" id="avatarPreview">
+                                            <!-- 默认头像图标 -->
+                                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
+                                                <circle cx="12" cy="12" r="10" stroke="#a0aec0" stroke-width="2" />
+                                                <path
+                                                    d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4z"
+                                                    fill="#a0aec0"
+                                                />
+                                                <path
+                                                    d="M6 20v-2c0-2.21 1.79-4 4-4h4c2.21 0 4 1.79 4 4v2"
+                                                    fill="#a0aec0"
+                                                />
+                                            </svg>
+                                        </div>
+                                        <input
+                                            type="file"
+                                            id="avatar"
+                                            name="avatar"
+                                            accept="image/*"
+                                            class="avatar-input"
+                                        />
+                                        <div class="avatar-overlay">
+                                            <span class="upload-text">点击上传</span>
+                                        </div>
+                                        <div class="avatar-remove initially-hidden" id="avatarRemove">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                                <line x1="18" y1="6" x2="6" y2="18" stroke="#e53e3e" stroke-width="2" />
+                                                <line x1="6" y1="6" x2="18" y2="18" stroke="#e53e3e" stroke-width="2" />
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    <div class="avatar-hint">
+                                        支持 JPG、PNG 格式，文件大小不超过 2MB。未上传时将使用默认头像。
+                                    </div>
+                                    <div
+                                        class="avatar-feedback"
+                                        id="avatarFeedback"
+                                        role="status"
+                                        aria-live="polite"
+                                    ></div>
+                                </div>
+                            </div>
 
-<script src="/js/script.js"></script>
+                            <!-- 用户名 -->
+                            <div class="form-group">
+                                <div class="input-container">
+                                    <label for="username" class="form-label"
+                                        >用户名 <span class="required">*</span></label
+                                    >
+                                    <div class="input-wrapper">
+                                        <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none">
+                                            <path
+                                                d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4z"
+                                                stroke="#a0aec0"
+                                                stroke-width="2"
+                                            />
+                                            <path
+                                                d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"
+                                                stroke="#a0aec0"
+                                                stroke-width="2"
+                                            />
+                                        </svg>
+                                        <input
+                                            type="text"
+                                            id="username"
+                                            name="username"
+                                            class="form-input"
+                                            placeholder="请输入用户名"
+                                            autocomplete="username"
+                                        />
+                                        <div class="input-status" id="usernameStatus"></div>
+                                    </div>
+                                    <div class="input-hint">4-20 个字符，支持字母、数字、下划线</div>
+                                </div>
+                            </div>
 
-<script>
-// 注意：API_BASE、API_REGISTER、setInputStatus 和 validators 已在 script.js 中定义
-// 这里只需要Register页特定的功能代码
+                            <!-- 手机号 -->
+                            <div class="form-group">
+                                <div class="input-container">
+                                    <label for="phone" class="form-label">手机号 <span class="required">*</span></label>
+                                    <div class="input-wrapper">
+                                        <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none">
+                                            <rect
+                                                x="4"
+                                                y="3"
+                                                width="16"
+                                                height="18"
+                                                rx="2"
+                                                ry="2"
+                                                stroke="#a0aec0"
+                                                stroke-width="2"
+                                            />
+                                            <circle cx="12" cy="18" r="1" fill="#a0aec0" />
+                                        </svg>
+                                        <input
+                                            type="tel"
+                                            id="phone"
+                                            name="phone"
+                                            class="form-input"
+                                            placeholder="请输入11位手机号码"
+                                            autocomplete="tel"
+                                        />
+                                        <div class="input-status" id="phoneStatus"></div>
+                                    </div>
+                                    <div class="input-hint">请输入有效的 11 位手机号码</div>
+                                </div>
+                            </div>
 
-// 在script.js执行之前就设置标志，防止重复绑定验证码发送事件
-// 注意：不要在这里设置 data-listener-bound，让 initRegisterPage 来绑定事件
-if (typeof window.sendCodeBtnBound === 'undefined') {
-    window.sendCodeBtnBound = false;
-}
-// 立即设置标志，防止script.js中的代码绑定事件
-document.addEventListener('DOMContentLoaded', function() {
-    // 不要在这里设置 data-listener-bound，让 initRegisterPage 来绑定事件
-    // 只设置表单标记，防止 script.js 中的重复处理
-    const form = document.getElementById('registerForm');
-    if (form) {
-        form.setAttribute('data-submit-handled', 'true');
-    }
-});
+                            <!-- 邮箱 -->
+                            <div class="form-group">
+                                <div class="input-container">
+                                    <label for="email" class="form-label">邮箱 <span class="required">*</span></label>
+                                    <div class="input-wrapper">
+                                        <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none">
+                                            <rect
+                                                x="3"
+                                                y="5"
+                                                width="18"
+                                                height="14"
+                                                rx="2"
+                                                ry="2"
+                                                stroke="#a0aec0"
+                                                stroke-width="2"
+                                            />
+                                            <path d="M4 7l8 6 8-6" stroke="#a0aec0" stroke-width="2" />
+                                        </svg>
+                                        <input
+                                            type="email"
+                                            id="email"
+                                            name="email"
+                                            class="form-input"
+                                            placeholder="请输入常用邮箱"
+                                            autocomplete="email"
+                                        />
+                                        <div class="input-status" id="emailStatus"></div>
+                                    </div>
+                                    <div class="input-hint">将用于接收课程通知等重要信息</div>
+                                </div>
+                            </div>
 
-// ================== 头像上传处理 ==================
-(function initAvatarUpload() {
-    const avatarInput = document.getElementById('avatar');
-    const avatarPreview = document.getElementById('avatarPreview');
-    const avatarRemove = document.getElementById('avatarRemove');
-    const avatarUpload = document.getElementById('avatarUpload');
-    const avatarFeedback = document.getElementById('avatarFeedback');
-    const defaultAvatarSvg = `
-        <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="12" r="10" stroke="#a0aec0" stroke-width="2"/>
-            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4z" fill="#a0aec0"/>
-            <path d="M6 20v-2c0-2.21 1.79-4 4-4h4c2.21 0 4 1.79 4 4v2" fill="#a0aec0"/>
-        </svg>
-    `;
+                            <!-- 邮箱验证码 -->
+                            <div class="form-group">
+                                <div class="input-container">
+                                    <label for="emailCode" class="form-label"
+                                        >邮箱验证码 <span class="required">*</span></label
+                                    >
+                                    <div class="input-wrapper code-row">
+                                        <div class="code-field">
+                                            <svg
+                                                class="input-icon code-icon"
+                                                width="20"
+                                                height="20"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                            >
+                                                <rect
+                                                    x="3"
+                                                    y="11"
+                                                    width="18"
+                                                    height="11"
+                                                    rx="2"
+                                                    ry="2"
+                                                    stroke="#a0aec0"
+                                                    stroke-width="2"
+                                                />
+                                                <circle cx="12" cy="16" r="1" stroke="#a0aec0" stroke-width="2" />
+                                                <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="#a0aec0" stroke-width="2" />
+                                            </svg>
+                                            <input
+                                                type="text"
+                                                id="emailCode"
+                                                name="emailCode"
+                                                class="form-input code-input"
+                                                placeholder="请输入邮箱验证码"
+                                                maxlength="6"
+                                            />
+                                            <div class="input-status" id="emailCodeStatus"></div>
+                                        </div>
+                                        <button type="button" id="sendCodeBtn" class="btn btn-secondary code-send">
+                                            发送验证码
+                                        </button>
+                                    </div>
+                                    <div class="input-hint">验证码将发送到您的邮箱，有效期为5分钟</div>
+                                </div>
+                            </div>
 
-    const updateAvatarMessage = (text = '', type = 'info') => {
-        if (!avatarFeedback) return;
-        avatarFeedback.textContent = text;
-        avatarFeedback.className = `avatar-feedback ${type !== 'info' ? type : ''}`.trim();
-    };
+                            <!-- 密码 -->
+                            <div class="form-group">
+                                <div class="input-container">
+                                    <label for="password" class="form-label"
+                                        >密码 <span class="required">*</span></label
+                                    >
+                                    <div class="input-wrapper">
+                                        <input
+                                            type="password"
+                                            id="password"
+                                            name="password"
+                                            class="form-input no-leading-icon"
+                                            placeholder="请输入密码"
+                                            autocomplete="new-password"
+                                        />
+                                        <div class="input-status" id="passwordStatus"></div>
+                                        <button
+                                            type="button"
+                                            id="passwordToggle"
+                                            class="toggle-btn"
+                                            aria-label="切换密码显示"
+                                        >
+                                            <svg
+                                                class="eye-icon eye-show"
+                                                width="18"
+                                                height="18"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                            >
+                                                <path
+                                                    d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"
+                                                    stroke="currentColor"
+                                                    stroke-width="2"
+                                                />
+                                                <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" />
+                                            </svg>
+                                            <svg
+                                                class="eye-icon eye-hide initially-hidden"
+                                                width="18"
+                                                height="18"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                            >
+                                                <path
+                                                    d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"
+                                                    stroke="currentColor"
+                                                    stroke-width="2"
+                                                    stroke-linecap="round"
+                                                    stroke-linejoin="round"
+                                                />
+                                                <line
+                                                    x1="1"
+                                                    y1="1"
+                                                    x2="23"
+                                                    y2="23"
+                                                    stroke="currentColor"
+                                                    stroke-width="2"
+                                                    stroke-linecap="round"
+                                                />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="input-hint">至少 6 位，需同时包含字母和数字</div>
+                                    <div class="password-feedback" id="passwordFeedback">
+                                        <div class="password-strength">
+                                            <div class="strength-bar">
+                                                <span id="passwordStrengthBar"></span>
+                                            </div>
+                                            <span class="strength-text" id="passwordStrengthText">安全性：弱</span>
+                                        </div>
+                                        <ul class="password-rules">
+                                            <li data-rule="length">至少 6 位长度</li>
+                                            <li data-rule="letter">包含字母</li>
+                                            <li data-rule="number">包含数字</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
 
-    const resetAvatarState = (message = '', type = 'info') => {
-        if (avatarPreview) {
-            avatarPreview.innerHTML = defaultAvatarSvg;
-        }
-        if (avatarInput) {
-            avatarInput.value = '';
-        }
-        if (avatarRemove) {
-            avatarRemove.style.display = 'none';
-        }
-        updateAvatarMessage(message, type);
-    };
+                            <!-- 确认密码 -->
+                            <div class="form-group">
+                                <div class="input-container">
+                                    <label for="confirmPassword" class="form-label"
+                                        >确认密码 <span class="required">*</span></label
+                                    >
+                                    <div class="input-wrapper">
+                                        <input
+                                            type="password"
+                                            id="confirmPassword"
+                                            name="confirmPassword"
+                                            class="form-input no-leading-icon"
+                                            placeholder="请再次输入密码"
+                                            autocomplete="new-password"
+                                        />
+                                        <div class="input-status" id="confirmPasswordStatus"></div>
+                                        <button
+                                            type="button"
+                                            id="confirmPasswordToggle"
+                                            class="toggle-btn"
+                                            aria-label="切换密码显示"
+                                        >
+                                            <svg
+                                                class="eye-icon eye-show"
+                                                width="18"
+                                                height="18"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                            >
+                                                <path
+                                                    d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"
+                                                    stroke="currentColor"
+                                                    stroke-width="2"
+                                                />
+                                                <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" />
+                                            </svg>
+                                            <svg
+                                                class="eye-icon eye-hide initially-hidden"
+                                                width="18"
+                                                height="18"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                            >
+                                                <path
+                                                    d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"
+                                                    stroke="currentColor"
+                                                    stroke-width="2"
+                                                    stroke-linecap="round"
+                                                    stroke-linejoin="round"
+                                                />
+                                                <line
+                                                    x1="1"
+                                                    y1="1"
+                                                    x2="23"
+                                                    y2="23"
+                                                    stroke="currentColor"
+                                                    stroke-width="2"
+                                                    stroke-linecap="round"
+                                                />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
 
-    // 只绑定一次，避免重复绑定导致需要上传2次
-    if (avatarUpload && avatarInput && avatarPreview && !avatarInput.hasAttribute('data-listener-bound')) {
-        avatarInput.setAttribute('data-listener-bound', 'true');
-        avatarUpload.addEventListener('click', () => {
-            updateAvatarMessage('', 'info');
-            avatarInput.click();
-        });
-        avatarInput.addEventListener('click', () => updateAvatarMessage('', 'info'));
-        avatarInput.addEventListener('change', () => {
-            const file = avatarInput.files[0];
-            if (!file) return;
-            updateAvatarMessage('', 'info');
-            
-            // 验证文件大小（限制 2MB）
-            const maxSize = 2 * 1024 * 1024; // 2MB
-            if (file.size > maxSize) {
-                resetAvatarState('Avatar file cannot exceed 2MB. Please choose another file.', 'error');
-                return;
-            }
-            
-            // 验证文件类型
-            const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
-            const validExtensions = ['.jpg', '.jpeg', '.png', '.gif'];
-            const fileName = file.name.toLowerCase();
-            const isValidType = validTypes.includes(file.type) || 
-                              validExtensions.some(ext => fileName.endsWith(ext));
-            if (!isValidType) {
-                resetAvatarState('Avatar format is not supported. Only JPG, JPEG, PNG, and GIF are allowed.', 'error');
-                return;
-            }
-            
-            const reader = new FileReader();
-            reader.onload = e => {
-                avatarPreview.innerHTML = `<img src="${e.target.result}" alt="Avatar Preview">`;
-                if (avatarRemove) avatarRemove.style.display = 'flex';
-                updateAvatarMessage('Avatar uploaded successfully. You can continue registration.', 'success');
-            };
-            reader.readAsDataURL(file);
-        });
-    }
+                            <!-- 性别 -->
+                            <div class="form-group">
+                                <div class="input-container">
+                                    <label class="form-label">性别 <span class="required">*</span></label>
+                                    <div class="radio-group">
+                                        <label class="radio-item">
+                                            <input type="radio" name="gender" value="男" />
+                                            <span>男</span>
+                                        </label>
+                                        <label class="radio-item">
+                                            <input type="radio" name="gender" value="女" />
+                                            <span>女</span>
+                                        </label>
+                                        <label class="radio-item">
+                                            <input type="radio" name="gender" value="保密" />
+                                            <span>保密</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
-    avatarRemove && avatarRemove.addEventListener('click', e => {
-        e.stopPropagation();
-        resetAvatarState('Uploaded avatar removed.', 'info');
-    });
-})();
+                        <!-- 学习信息区 -->
+                        <div class="form-section">
+                            <h2 class="section-title section-title-primary">学习信息</h2>
 
-// ================== Register表单处理 ==================
-// 确保在DOM加载完成后执行
-(function initRegisterPage() {
-    // 如果DOM还未加载完成，等待加载完成
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initRegisterPage);
-        return;
-    }
-    
-    const form = document.getElementById('registerForm');
-    if (!form) {
-        console.error('Registration form not found. Check the HTML structure.');
-        return;
-    }
-    
-    console.log('Registration form initialized and event listeners are bound.');
+                            <!-- 学习偏好（多选） -->
+                            <div class="form-group">
+                                <label class="form-label">学习偏好 <span class="required">*</span>（可多选）</label>
+                                <div class="checkbox-group grid-3">
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" name="learningPreference" value="视觉学习" />
+                                        <span>视觉学习</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" name="learningPreference" value="听觉学习" />
+                                        <span>听觉学习</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" name="learningPreference" value="动手实践" />
+                                        <span>动手实践</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" name="learningPreference" value="阅读写作" />
+                                        <span>阅读写作</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" name="learningPreference" value="社交学习" />
+                                        <span>社交学习</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" name="learningPreference" value="独立学习" />
+                                        <span>独立学习</span>
+                                    </label>
+                                </div>
+                            </div>
 
-    const usernameInput = document.getElementById('username');
-    const usernameStatus = document.getElementById('usernameStatus');
+                            <!-- 课程兴趣（多选） -->
+                            <div class="form-group">
+                                <label class="form-label">课程兴趣 <span class="required">*</span>（可多选）</label>
+                                <div class="checkbox-group grid-3">
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" name="courseInterest" value="编程开发" />
+                                        <span>编程开发</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" name="courseInterest" value="前端开发" />
+                                        <span>前端开发</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" name="courseInterest" value="数据科学" />
+                                        <span>数据科学</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" name="courseInterest" value="人工智能" />
+                                        <span>人工智能</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" name="courseInterest" value="设计创意" />
+                                        <span>设计创意</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" name="courseInterest" value="商业管理" />
+                                        <span>商业管理</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" name="courseInterest" value="职业技能" />
+                                        <span>职业技能</span>
+                                    </label>
+                                </div>
+                            </div>
 
-    const phoneInput = document.getElementById('phone');
-    const phoneStatus = document.getElementById('phoneStatus');
+                            <!-- 学习目标（单选） -->
+                            <div class="form-group">
+                                <label class="form-label">学习目标 <span class="required">*</span></label>
+                                <div class="radio-group grid-4">
+                                    <label class="radio-item">
+                                        <input type="radio" name="learningGoal" value="职业提升" />
+                                        <span>职业提升</span>
+                                    </label>
+                                    <label class="radio-item">
+                                        <input type="radio" name="learningGoal" value="技能拓展" />
+                                        <span>技能拓展</span>
+                                    </label>
+                                    <label class="radio-item">
+                                        <input type="radio" name="learningGoal" value="学术深造" />
+                                        <span>学术深造</span>
+                                    </label>
+                                    <label class="radio-item">
+                                        <input type="radio" name="learningGoal" value="兴趣爱好" />
+                                        <span>兴趣爱好</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
 
-    const emailInput = document.getElementById('email');
-    const emailStatus = document.getElementById('emailStatus');
+                        <!-- 账户类型选择 -->
+                        <div class="form-section">
+                            <h2 class="section-title section-title-primary">账户类型</h2>
 
-    const passwordInput = document.getElementById('password');
-    const passwordStatus = document.getElementById('passwordStatus');
-    const passwordStrengthBar = document.getElementById('passwordStrengthBar');
-    const passwordStrengthText = document.getElementById('passwordStrengthText');
-    const passwordRules = document.querySelectorAll('.password-rules li');
+                            <div class="form-group">
+                                <label class="form-label">请选择账户类型 <span class="required">*</span></label>
+                                <div class="radio-group">
+                                    <label class="radio-item">
+                                        <input type="radio" name="userRole" value="USER" checked />
+                                        <span>普通用户</span>
+                                    </label>
+                                    <label class="radio-item">
+                                        <input type="radio" name="userRole" value="ADMIN" />
+                                        <span>管理员</span>
+                                    </label>
+                                </div>
+                                <p class="form-hint form-note">选择管理员身份需要平台验证，默认注册为普通用户</p>
+                                <div class="form-group invite-group" id="adminInviteContainer">
+                                    <label for="adminInviteCode" class="form-label">
+                                        管理员邀请码
+                                        <button
+                                            type="button"
+                                            class="icon-help"
+                                            id="adminInviteHelp"
+                                            aria-label="管理员邀请码说明"
+                                        >
+                                            ?
+                                        </button>
+                                    </label>
+                                    <input
+                                        type="text"
+                                        id="adminInviteCode"
+                                        class="form-input"
+                                        placeholder="请输入平台提供的管理员邀请码"
+                                    />
+                                    <p class="form-hint invite-note">
+                                        仅限已获得平台授权的管理员使用，如需开通请联系平台管理员。
+                                    </p>
+                                    <div class="admin-invite-tip" id="adminInviteTip">请向平台管理员索取邀请码。</div>
+                                </div>
+                            </div>
+                        </div>
 
-    const confirmPasswordInput = document.getElementById('confirmPassword');
-    const confirmPasswordStatus = document.getElementById('confirmPasswordStatus');
+                        <!-- 协议 & 提交 -->
+                        <div class="form-section">
+                            <div class="agreement">
+                                <label class="checkbox-item">
+                                    <input type="checkbox" id="agreement" />
+                                    <span
+                                        >我已阅读并同意
+                                        <a href="https://zhuanlan.zhihu.com/p/421832962" target="_blank" class="link"
+                                            >用户协议</a
+                                        >
+                                        和
+                                        <a
+                                            href="https://blog.csdn.net/weixin_55553121/article/details/120492101"
+                                            target="_blank"
+                                            class="link"
+                                            >隐私政策</a
+                                        ></span
+                                    >
+                                </label>
+                            </div>
 
-    const passwordToggle = document.getElementById('passwordToggle');
-    const confirmPasswordToggle = document.getElementById('confirmPasswordToggle');
-    const agreementCheckbox = document.getElementById('agreement');
-    const adminInviteContainer = document.getElementById('adminInviteContainer');
-    const adminInviteInput = document.getElementById('adminInviteCode');
-    const adminInviteHelp = document.getElementById('adminInviteHelp');
-    const adminInviteTip = document.getElementById('adminInviteTip');
+                            <div class="form-actions form-actions-centered">
+                                <button type="submit" class="btn btn-primary" id="submitBtn">注册</button>
+                                <button type="reset" class="btn btn-secondary" id="resetBtn">重置</button>
+                            </div>
 
-    // 实时校验
-    usernameInput && usernameInput.addEventListener('input', () => {
-        const { ok, msg } = validators.username(usernameInput.value.trim());
-        setInputStatus(usernameInput, usernameStatus, ok, msg);
-    });
+                            <div class="form-footer">
+                                <p>已经有账号？<a href="login.html" class="login-link">立即登录</a></p>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
 
-    phoneInput && phoneInput.addEventListener('input', () => {
-        const { ok, msg } = validators.phone(phoneInput.value.trim());
-        setInputStatus(phoneInput, phoneStatus, ok, msg);
-    });
+        <footer class="footer">
+            <div class="container">
+                <div class="footer-content">
+                    <div class="footer-section">
+                        <h3 class="footer-title">智慧学习平台</h3>
+                        <p class="footer-desc">致力于为全球学习者提供优质的在线教育服务，让知识触手可及。</p>
+                    </div>
 
-    emailInput && emailInput.addEventListener('input', () => {
-        const { ok, msg } = validators.email(emailInput.value.trim());
-        setInputStatus(emailInput, emailStatus, ok, msg);
-    });
+                    <div class="footer-section">
+                        <h4 class="footer-subtitle">联系我们</h4>
+                        <div class="contact-info">
+                            <p>📞 客服热线：400-123-4567</p>
+                            <p>📧 邮箱：service@example.com</p>
+                            <p>🕒 服务时间：9:00-21:00</p>
+                        </div>
+                    </div>
 
-    passwordInput && passwordInput.addEventListener('input', () => {
-        const { ok, msg } = validators.password(passwordInput.value);
-        setInputStatus(passwordInput, passwordStatus, ok, msg);
-        updatePasswordUI(passwordInput.value);
+                    <div class="footer-section">
+                        <h4 class="footer-subtitle">重要链接</h4>
+                        <ul class="footer-links">
+                            <li>
+                                <a
+                                    href="https://www.nchu.edu.cn/"
+                                    class="footer-link"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    >关于我们</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="https://www.nchu.edu.cn/"
+                                    class="footer-link"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    >用户协议</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="https://www.nchu.edu.cn/"
+                                    class="footer-link"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    >隐私政策</a
+                                >
+                            </li>
+                            <li>
+                                <a
+                                    href="https://www.nchu.edu.cn/"
+                                    class="footer-link"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    >合作院校</a
+                                >
+                            </li>
+                        </ul>
+                    </div>
+                </div>
 
-        if (confirmPasswordInput && confirmPasswordInput.value) {
-            const same = confirmPasswordInput.value === passwordInput.value;
-            setInputStatus(confirmPasswordInput, confirmPasswordStatus, same, same ? 'Passwords match' : 'Passwords do not match');
-        }
-    });
+                <div class="footer-bottom">
+                    <p class="copyright">© 2025 智慧学习平台. 保留所有权利.</p>
+                </div>
+            </div>
+        </footer>
 
-    confirmPasswordInput && confirmPasswordInput.addEventListener('input', () => {
-        if (!passwordInput) return;
-        const same = confirmPasswordInput.value === passwordInput.value;
-        setInputStatus(confirmPasswordInput, confirmPasswordStatus, same, same ? 'Passwords match' : 'Passwords do not match');
-    });
+        <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 
-    const bindPasswordToggle = (input, toggleBtn) => {
-        if (!input || !toggleBtn) return;
-        const eyeShow = toggleBtn.querySelector('.eye-show');
-        const eyeHide = toggleBtn.querySelector('.eye-hide');
-        toggleBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            const currentType = input.getAttribute('type') || 'password';
-            const newType = currentType === 'password' ? 'text' : 'password';
-            input.setAttribute('type', newType);
-            toggleBtn.setAttribute('aria-pressed', (newType === 'text').toString());
-            toggleBtn.classList.toggle('is-visible', newType === 'text');
-            if (eyeShow && eyeHide) {
-                if (newType === 'text') {
-                    eyeShow.style.display = 'none';
-                    eyeHide.style.display = 'block';
-                } else {
-                    eyeShow.style.display = 'block';
-                    eyeHide.style.display = 'none';
-                }
-            }
-        });
-    };
+        <script src="/js/platform-text.js"></script>
+        <script src="/js/script.js"></script>
 
-    // 确保在DOM加载完成后绑定
-    if (passwordInput && passwordToggle) {
-        bindPasswordToggle(passwordInput, passwordToggle);
-    }
-    if (confirmPasswordInput && confirmPasswordToggle) {
-        bindPasswordToggle(confirmPasswordInput, confirmPasswordToggle);
-    }
-
-    // 管理员邀请码显示/隐藏
-    const roleRadios = document.querySelectorAll('input[name="userRole"]');
-    if (roleRadios && adminInviteContainer && adminInviteInput) {
-        const updateAdminInviteVisibility = () => {
-            const selected = document.querySelector('input[name="userRole"]:checked');
-            if (selected && selected.value === 'ADMIN') {
-                adminInviteContainer.style.display = 'block';
-            } else {
-                adminInviteContainer.style.display = 'none';
-                adminInviteInput.value = '';
-                adminInviteTip && adminInviteTip.classList.remove('show');
-            }
-        };
-        roleRadios.forEach(r => r.addEventListener('change', updateAdminInviteVisibility));
-        updateAdminInviteVisibility();
-    }
-
-    if (adminInviteHelp && adminInviteTip) {
-        adminInviteHelp.addEventListener('click', () => {
-            adminInviteTip.classList.toggle('show');
-        });
-    }
-
-    function updatePasswordUI(value) {
-        if (!passwordStrengthBar || !passwordStrengthText) return;
-
-        const hasLength = value.length >= 6;
-        const hasLetter = /[a-zA-Z]/.test(value);
-        const hasNumber = /\d/.test(value);
-        let score = 0;
-        score += hasLength ? 1 : 0;
-        score += hasLetter ? 1 : 0;
-        score += hasNumber ? 1 : 0;
-
-        const levelMap = [
-            { text: 'Strength: Weak', color: '#f56565', width: '33%' },
-            { text: 'Strength: Medium', color: '#ed8936', width: '66%' },
-            { text: 'Strength: Strong', color: '#48bb78', width: '100%' }
-        ];
-
-        if (!value) {
-            passwordStrengthBar.style.width = '0%';
-            passwordStrengthBar.style.background = '#e2e8f0';
-            passwordStrengthText.textContent = 'Strength: --';
-        } else {
-            const level = levelMap[Math.max(score - 1, 0)];
-            passwordStrengthBar.style.width = level.width;
-            passwordStrengthBar.style.background = level.color;
-            passwordStrengthText.textContent = level.text;
-        }
-
-        passwordRules.forEach(rule => {
-            const ruleType = rule.getAttribute('data-rule');
-            let passed = false;
-            if (ruleType === 'length') passed = hasLength;
-            if (ruleType === 'letter') passed = hasLetter;
-            if (ruleType === 'number') passed = hasNumber;
-            rule.classList.toggle('pass', passed);
-        });
-    }
-    updatePasswordUI('');
-
-    // Send Code功能
-    const sendCodeBtn = document.getElementById('sendCodeBtn');
-    const emailCodeInput = document.getElementById('emailCode');
-    const emailCodeStatus = document.getElementById('emailCodeStatus');
-    let countdownTimer = null;
-    let countdownSeconds = 0;
-    
-    // 防止重复提交的标志（必须在事件监听器外部定义）
-    let isSubmitting = false;
-
-    function startCountdown(seconds) {
-        // 清除之前的定时器，防止多个定时器同时运行导致跳动
-        if (countdownTimer) {
-            clearInterval(countdownTimer);
-            countdownTimer = null;
-        }
-        
-        const sendCodeBtn = document.getElementById('sendCodeBtn');
-        if (!sendCodeBtn) return;
-        
-        let remaining = seconds;
-        sendCodeBtn.disabled = true;
-        sendCodeBtn.setAttribute('data-original-text', sendCodeBtn.textContent || 'Send Code');
-        // 使用固定宽度的文本格式，避免按钮跳动
-        // 确保按钮宽度固定，不会因为文本长度变化而跳动
-        sendCodeBtn.style.width = '150px';
-        sendCodeBtn.textContent = `Retry in ${remaining}s`;
-        
-        // 使用 setInterval 而不是递归的 setTimeout，避免跳动
-        countdownTimer = setInterval(() => {
-            remaining--;
-            if (remaining <= 0) {
-                clearInterval(countdownTimer);
-                countdownTimer = null;
-                sendCodeBtn.disabled = false;
-                const original = sendCodeBtn.getAttribute('data-original-text') || 'Send Code';
-                sendCodeBtn.textContent = original;
-                sendCodeBtn.style.width = ''; // 恢复CSS中的宽度设置
-                isSendingCode = false; // 重置发送标志
-            } else {
-                // 使用固定格式，避免文本长度变化导致跳动
-                sendCodeBtn.textContent = `Retry in ${remaining}s`;
-                // 确保按钮始终保持禁用状态和固定宽度
-                sendCodeBtn.disabled = true;
-                sendCodeBtn.style.width = '150px';
-            }
-        }, 1000);
-    }
-
-    // Bind send verification code button event (bind only once to avoid duplicate sending)
-    let isSendingCode = false; // Flag to prevent duplicate sending
-    
-    // Check if button already has event listener bound
-    if (sendCodeBtn && !sendCodeBtn.hasAttribute('data-listener-bound')) {
-        sendCodeBtn.setAttribute('data-listener-bound', 'true');
-        console.log('Send verification code button event bound'); // Debug info
-        
-        sendCodeBtn.addEventListener('click', async (e) => {
-            console.log('Send verification code button clicked'); // Debug info
-            e.preventDefault(); // Prevent form submission
-            e.stopPropagation(); // Stop event bubbling
-            e.stopImmediatePropagation(); // Stop other event listeners on same element
-            
-            // Check if button is disabled (during countdown)
-            if (sendCodeBtn.disabled || isSendingCode) {
-                console.log('Button is disabled or sending, ignoring click');
-                return;
-            }
-            
-            if (!emailInput) {
-                console.error('Email input not found');
-                alert('Email input not found');
-                return;
-            }
-            
-            // Check if validators is defined
-            if (typeof validators === 'undefined') {
-                console.error('validators not defined, please check if script.js is loaded');
-                alert('Page initialization failed, please refresh and try again');
-                return;
-            }
-            
-            const email = emailInput.value.trim();
-            
-            // Validate email format
-            if (!email) {
-                alert('Please enter email address first');
-                emailInput.focus();
-                return;
-            }
-            
-            const emailValid = validators.email(email);
-            if (!emailValid.ok) {
-                alert('Please enter a valid email address first');
-                emailInput.focus();
-                return;
-            }
-
-            // Set sending flag to prevent duplicate clicks
-            isSendingCode = true;
-            try {
-                sendCodeBtn.disabled = true;
-                sendCodeBtn.textContent = 'Sending...';
-                
-                // Send form data using URLSearchParams
-                const formData = new URLSearchParams();
-                formData.append('email', email);
-                
-                const response = await axios.post('/api/auth/send-code', formData, {
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded'
-                    }
-                });
-                
-                if (response.status >= 200 && response.status < 300) {
-                    alert('Verification code sent to your email, please check');
-                    if (emailCodeInput && emailCodeStatus) {
-                        setInputStatus(emailCodeInput, emailCodeStatus, null, '');
-                    }
-                    // Start 60 second countdown
-                    startCountdown(60);
-                } else {
-                    alert(response.data?.message || 'Failed to send verification code, please try again later');
-                    sendCodeBtn.disabled = false;
-                    const original = sendCodeBtn.getAttribute('data-original-text') || 'Send Code';
-                    sendCodeBtn.textContent = original;
-                    isSendingCode = false;
-                }
-            } catch (err) {
-                console.error('Failed to send verification code:', err);
-                const errorMessage = err.response?.data?.message || 'Failed to send verification code, please try again later';
-                alert(errorMessage);
-                
-                // If returns 429 (Too Many Requests), show countdown
-                if (err.response?.status === 429) {
-                    const remainingTime = err.response?.data?.remainingTime || 60;
-                    startCountdown(remainingTime);
-                } else {
-                    sendCodeBtn.disabled = false;
-                    const original = sendCodeBtn.getAttribute('data-original-text') || 'Send Code';
-                    sendCodeBtn.textContent = original;
-                    isSendingCode = false;
-                }
-            }
-        }, true); // Use capture phase to ensure priority execution
-    } else if (sendCodeBtn) {
-        console.log('Send verification code button event already bound, skip duplicate binding');
-    } else {
-        console.error('Send verification code button not found');
-    }
-
-    // Verification code input validation + real-time backend validation
-    let emailCodeServerValid = false;
-    if (emailCodeInput && emailCodeStatus) {
-        emailCodeInput.addEventListener('input', async () => {
-            const code = emailCodeInput.value.trim();
-            emailCodeServerValid = false;
-            if (!code) {
-                setInputStatus(emailCodeInput, emailCodeStatus, null, '');
-                return;
-            }
-            if (!/^\d{6}$/.test(code)) {
-                setInputStatus(emailCodeInput, emailCodeStatus, false, 'Please enter 6-digit numeric verification code');
-                return;
-            }
-
-            // First pass local format validation, then request backend real-time validation
-            const email = emailInput ? emailInput.value.trim() : '';
-            if (!email) {
-                setInputStatus(emailCodeInput, emailCodeStatus, false, 'Please enter email and get verification code first');
-                return;
-            }
-
-            try {
-                // Send form data using URLSearchParams
-                const formData = new URLSearchParams();
-                formData.append('email', email);
-                formData.append('emailCode', code);
-                
-                const resp = await axios.post('/api/auth/check-code', formData, {
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded'
-                    }
-                });
-                if (resp.status >= 200 && resp.status < 300) {
-                    emailCodeServerValid = true;
-                    setInputStatus(emailCodeInput, emailCodeStatus, true, 'Verification code correct');
-                }
-            } catch (err) {
-                emailCodeServerValid = false;
-                const msg = err.response?.data?.message || 'Verification code incorrect or expired, please re-enter';
-                setInputStatus(emailCodeInput, emailCodeStatus, false, msg);
-            }
-        });
-    }
-
-    // Reset button additional state style handling
-    const resetBtn = document.getElementById('resetBtn');
-    resetBtn && resetBtn.addEventListener('click', (e) => {
-        // Prevent default form reset behavior, manually handle all resets
-        e.preventDefault();
-        
-        [
-            [usernameInput, usernameStatus],
-            [phoneInput, phoneStatus],
-            [emailInput, emailStatus],
-            [passwordInput, passwordStatus],
-            [confirmPasswordInput, confirmPasswordStatus],
-            [emailCodeInput, emailCodeStatus]
-        ].forEach(([input, status]) => {
-            if (input) {
-                input.value = '';
-                input.classList.remove('input-error', 'input-success');
-                // Reset password input type
-                if (input.type === 'text' && (input.id === 'password' || input.id === 'confirmPassword')) {
-                    input.type = 'password';
-                }
-            }
-            if (status) {
-                status.textContent = '';
-                status.classList.remove('status-error', 'status-success');
-            }
-        });
-        if (agreementCheckbox) agreementCheckbox.checked = false;
-        
-        // Reset avatar
-        const avatarInput = document.getElementById('avatar');
-        const avatarPreview = document.getElementById('avatarPreview');
-        const avatarRemove = document.getElementById('avatarRemove');
-        if (avatarInput) {
-            avatarInput.value = '';
-            // Clear file selection
-            avatarInput.files = null;
-        }
-        if (avatarPreview) {
-            avatarPreview.innerHTML = `
-                <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
-                    <circle cx="12" cy="12" r="10" stroke="#a0aec0" stroke-width="2"/>
-                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4z"
-                          fill="#a0aec0"/>
-                    <path d="M6 20v-2c0-2.21 1.79-4 4-4h4c2.21 0 4 1.79 4 4v2" fill="#a0aec0"/>
-                </svg>
-            `;
-        }
-        if (avatarRemove) avatarRemove.style.display = 'none';
-        
-        // Reset radio and checkbox
-        document.querySelectorAll('input[type="radio"]').forEach(radio => radio.checked = false);
-        document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
-            if (checkbox.id !== 'agreement') {
-                checkbox.checked = false;
-            }
-        });
-        
-        // Reset verification code button state
-        if (sendCodeBtn) {
-            sendCodeBtn.disabled = false;
-            sendCodeBtn.textContent = 'Send Code';
-        }
-        if (countdownTimer) {
-            clearTimeout(countdownTimer);
-            countdownTimer = null;
-        }
-    });
-
-    // Submit
-    // Mark form as handled to prevent duplicate processing in script.js
-    form.setAttribute('data-submit-handled', 'true');
-    // Ensure to reset registration status (prevent previous registration status from affecting)
-    window.registrationSuccess = false;
-    form.removeAttribute('data-registered');
-    
-    // Ensure event listeners are correctly bound (use capture phase to ensure priority execution)
-    // Use capture phase to ensure priority execution, prevent events in script.js from executing first
-    form.addEventListener('submit', async e => {
-        console.log('Form submit event triggered'); // Debug info
-        e.preventDefault(); // First prevent default submission
-        e.stopPropagation(); // Stop event bubbling, prevent processing in script.js
-        e.stopImmediatePropagation(); // Stop other event listeners on same element
-        
-        // Prevent duplicate processing: if already processing or succeeded, return immediately
-        // Note: Only check isSubmitting, not window.registrationSuccess (because it may still be true after page refresh)
-        if (isSubmitting) {
-            console.log('Submitting, prevent duplicate submission'); // Debug info
-            e.stopPropagation();
-            e.stopImmediatePropagation();
-            return;
-        }
-        // If form is already marked as registered, also prevent submission
-        if (form.hasAttribute('data-registered')) {
-            console.log('Form already registered, prevent submission'); // Debug info
-            e.stopPropagation();
-            e.stopImmediatePropagation();
-            return;
-        }
-        
-        console.log('Start processing form submission'); // Debug info
-
-        // Check if necessary functions are defined
-        if (typeof validators === 'undefined' || typeof setInputStatus === 'undefined') {
-            console.error('validators or setInputStatus not defined, please check if script.js is loaded');
-            alert('Page initialization failed, please refresh and try again');
-            return;
-        }
-
-        const username = usernameInput.value.trim();
-        const phone = phoneInput.value.trim();
-        const email = emailInput.value.trim();
-        const password = passwordInput.value;
-        const confirmPassword = confirmPasswordInput.value;
-
-        // Validate each field
-        const v1 = validators.username(username);
-        const v2 = validators.phone(phone);
-        const v3 = validators.email(email);
-        const v4 = validators.password(password);
-        const same = password === confirmPassword;
-
-        setInputStatus(usernameInput, usernameStatus, v1.ok, v1.msg);
-        setInputStatus(phoneInput, phoneStatus, v2.ok, v2.msg);
-        setInputStatus(emailInput, emailStatus, v3.ok, v3.msg);
-        setInputStatus(passwordInput, passwordStatus, v4.ok, v4.msg);
-        setInputStatus(confirmPasswordInput, confirmPasswordStatus, same, same ? 'Passwords match' : 'Passwords do not match');
-
-        if (!agreementCheckbox.checked) {
-            alert('Please check the box to agree to the User Agreement and Privacy Policy');
-            return;
-        }
-
-        // Validate verification code (local format validation, actual validation on backend)
-        const emailCode = emailCodeInput.value.trim();
-        const emailCodeValid = emailCode && /^\d{6}$/.test(emailCode);
-        if (emailCodeInput) {
-            if (emailCodeValid) {
-                setInputStatus(emailCodeInput, emailCodeStatus, emailCodeServerValid ? true : null, 
-                    emailCodeServerValid ? 'Verification code correct' : 'Please enter 6-digit numeric verification code');
-            } else {
-                setInputStatus(emailCodeInput, emailCodeStatus, false, 'Please enter 6-digit numeric verification code');
-            }
-        }
-
-        // Do not require async validation to complete, backend will validate again
-        if (!v1.ok || !v2.ok || !v3.ok || !v4.ok || !same || !emailCodeValid) {
-            alert('Please fix the red error items in the form first');
-            return;
-        }
-
-        // Collect learning information
-        const learningPreference = Array.from(document.querySelectorAll('input[name="learningPreference"]:checked'))
-            .map(i => i.value);
-        const courseInterest = Array.from(document.querySelectorAll('input[name="courseInterest"]:checked'))
-            .map(i => i.value);
-        const learningGoalRadio = document.querySelector('input[name="learningGoal"]:checked');
-        const genderRadio = document.querySelector('input[name="gender"]:checked');
-
-        if (!learningPreference.length || !courseInterest.length || !learningGoalRadio || !genderRadio) {
-            alert('Please fully select learning preferences, course interests, learning goals, and gender');
-            return;
-        }
-
-        // Submit registration (use FormData to support file upload)
-        // Note: Use outer isSubmitting variable, do not redefine
-        async function submitRegistration() {
-            // Prevent duplicate submission (use outer isSubmitting variable)
-            if (isSubmitting) {
-                console.log('Registration request is being processed, please do not submit again');
-                return;
-            }
-            
-            const submitBtn = document.getElementById('submitBtn');
-            const emailCode = emailCodeInput.value.trim();
-            
-            // Perform all validations first (before setting submission state)
-            if (!username || !phone || !email || !password || !genderRadio || !learningGoalRadio) {
-                alert('Please ensure all required fields are filled');
-                return;
-            }
-            
-            if (!emailCode) {
-                alert('Please enter email verification code');
-                emailCodeInput.focus();
-                return;
-            }
-            if (!/^\d{6}$/.test(emailCode)) {
-                alert('Verification code format is incorrect, please enter 6 digits');
-                emailCodeInput.focus();
-                return;
-            }
-            
-            if (learningPreference.length === 0) {
-                alert('Please select at least one learning preference');
-                return;
-            }
-            if (courseInterest.length === 0) {
-                alert('Please select at least one course interest');
-                return;
-            }
-            
-            // Validate avatar file (if any)
-            const avatarInput = document.getElementById('avatar');
-            if (avatarInput && avatarInput.files && avatarInput.files[0]) {
-                const file = avatarInput.files[0];
-                const maxSize = 2 * 1024 * 1024; // 2MB
-                if (file.size > maxSize) {
-                    alert('Avatar file size cannot exceed 2MB, please select a smaller file');
-                    return;
-                }
-                const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
-                const validExtensions = ['.jpg', '.jpeg', '.png', '.gif'];
-                const fileName = file.name.toLowerCase();
-                const isValidType = validTypes.includes(file.type) || 
-                                  validExtensions.some(ext => fileName.endsWith(ext));
-                if (!isValidType) {
-                    alert('Avatar file format not supported, only JPG, JPEG, PNG, GIF formats are supported');
-                    return;
-                }
-            }
-            
-            // All validations passed, set submission state
-            isSubmitting = true;
-            if (submitBtn) {
-                submitBtn.disabled = true;
-                submitBtn.textContent = 'Registering...';
-            }
-            
-            try {
-                const formData = new FormData();
-                formData.append('username', username.trim());
-                formData.append('phone', phone.trim());
-                formData.append('email', email.trim());
-                formData.append('password', password);
-                formData.append('gender', genderRadio.value);
-                formData.append('learningGoal', learningGoalRadio.value);
-                formData.append('emailCode', emailCode);
-                
-                // Add user role
-                const userRoleRadio = document.querySelector('input[name="userRole"]:checked');
-                if (userRoleRadio) {
-                    formData.append('userRole', userRoleRadio.value);
-                    // If admin is selected, attach admin invite code
-                    if (userRoleRadio.value === 'ADMIN' && adminInviteInput) {
-                        const invite = adminInviteInput.value.trim();
-                        if (!invite) {
-                            alert('Admin invite code is required when selecting administrator role');
-                            isSubmitting = false;
-                            if (submitBtn) {
-                                submitBtn.disabled = false;
-                                submitBtn.textContent = 'Register';
-                            }
-                            adminInviteInput.focus();
-                            return;
-                        }
-                        formData.append('adminInviteCode', invite);
-                    }
-                }
-                
-                learningPreference.forEach(pref => {
-                    formData.append('learningPreference', pref);
-                });
-                courseInterest.forEach(interest => {
-                    formData.append('courseInterest', interest);
-                });
-                
-                // 添加头像文件（如果有）
-                if (avatarInput && avatarInput.files && avatarInput.files[0]) {
-                    formData.append('avatar', avatarInput.files[0]);
-                }
-                
-                // Debug: Print FormData content (for development use only)
-                console.log('Submit registration data:');
-                for (let pair of formData.entries()) {
-                    console.log(pair[0] + ': ' + (pair[1] instanceof File ? pair[1].name : pair[1]));
-                }
-                
-                // Note: When using FormData, do not manually set Content-Type, let the browser set it automatically (including boundary)
-                const resp = await axios.post(API_REGISTER, formData);
-                
-                // axios normal response (status code 200-299) will not throw exception, handle directly here
-                if (resp.status >= 200 && resp.status < 300) {
-                    const message = resp.data?.message || 'Registration successful, please login';
-                    // Mark as successfully processed to prevent other listeners from processing
-                    window.registrationSuccess = true;
-                    // Immediately disable form and buttons to prevent any subsequent submissions
-                    if (form) {
-                        form.setAttribute('data-registered', 'true');
-                        const submitBtn = document.getElementById('submitBtn');
-                        if (submitBtn) {
-                            submitBtn.disabled = true;
-                            submitBtn.style.pointerEvents = 'none';
-                        }
-                    }
-                    alert(message);
-                    // Immediately redirect to avoid duplicate prompts and subsequent processing
-                    window.location.replace('login.html'); // Use replace instead of href to avoid back
-                    return; // Return immediately to prevent subsequent code execution
-                }
-                
-            } catch (err) {
-                // If already successfully processed, do not handle error again
-                if (window.registrationSuccess) {
-                    return;
-                }
-                // axios only throws exception when status code is not in 200-299 range
-                console.error('Registration error details:', err);
-                console.error('Error response:', err.response);
-                console.error('Error response data:', err.response?.data);
-                
-                // Handle error response
-                if (err.response) {
-                    const errorData = err.response.data || {};
-                    const errorMessage = errorData.message || '';
-                    
-                    // Provide more detailed error prompts
-                    if (errorMessage.includes('already') || errorMessage.includes('exists')) {
-                        alert('Registration failed.\n\nPlease check:\n1. Username is already in use\n2. Phone number is already registered\n3. Email is already registered');
-                    } else if (errorMessage.includes('required')) {
-                        alert('Registration failed.\n\nPlease ensure all required fields are filled correctly');
-                    } else {
-                        alert('Registration failed. Please check your information or try again later.');
-                    }
-                } else if (err.request) {
-                    // Request was sent but no response received
-                    alert('Registration request failed, please check network connection and try again');
-                } else {
-                    // Other errors
-                    alert('Registration failed: ' + (err.message || 'Unknown error, please try again later'));
-                }
-            } finally {
-                // If successfully processed and redirected, do not reset state
-                if (window.registrationSuccess) {
-                    return;
-                }
-                // Reset submission state
-                isSubmitting = false;
-                if (submitBtn) {
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = 'Register';
-                }
-            }
-        }
-        
-        submitRegistration();
-    }, true); // Use capture phase to ensure priority execution, prevent events in script.js from executing first
-})();
-</script>
-
-</body>
+        <script src="/js/register.js"></script>
+    </body>
 </html>

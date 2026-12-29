@@ -228,4 +228,10 @@
         </where>
     </select>
 
+    <select id="findEnrolled" resultMap="CourseResultMap">
+        SELECT c.* FROM course c
+        JOIN user_course uc ON uc.course_id = c.id
+        WHERE uc.user_id = #{userId}
+        ORDER BY uc.id
+    </select>
 </mapper>

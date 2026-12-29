@@ -1,4 +1,3 @@
-// learning-platform/src/main/java/com/nchu/learningplatform/service/impl/UserServiceImpl.java
 package com.nchu.learningplatform.service.impl;
 
 import com.nchu.learningplatform.dto.LoginRequest;
@@ -6,60 +5,59 @@ import com.nchu.learningplatform.dto.RegisterRequest;
 import com.nchu.learningplatform.entity.User;
 import com.nchu.learningplatform.mapper.UserMapper;
 import com.nchu.learningplatform.service.UserService;
-import jakarta.annotation.Resource;
+import java.util.List;
+import java.util.StringJoiner;
+import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.StringJoiner;
-
 @Service
+@RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
 
     private static final String DEFAULT_AVATAR = "/image/avatar/default-avatar.png";
 
-    @Resource
-    private UserMapper userMapper;
+    private final UserMapper userMapper;
 
     @Override
     @Transactional
     public void register(RegisterRequest request) {
         // 参数验证
         if (request.getUsername() == null || request.getUsername().trim().isEmpty()) {
-            throw new RuntimeException("Username is required");
+            throw new IllegalArgumentException("用户名不能为空");
         }
         if (request.getPhone() == null || request.getPhone().trim().isEmpty()) {
-            throw new RuntimeException("Phone number is required");
+            throw new IllegalArgumentException("手机号不能为空");
         }
         if (request.getEmail() == null || request.getEmail().trim().isEmpty()) {
-            throw new RuntimeException("Email is required");
+            throw new IllegalArgumentException("邮箱不能为空");
         }
         if (request.getPassword() == null || request.getPassword().isEmpty()) {
-            throw new RuntimeException("Password is required");
+            throw new IllegalArgumentException("密码不能为空");
         }
         if (request.getGender() == null || request.getGender().trim().isEmpty()) {
-            throw new RuntimeException("Gender is required");
+            throw new IllegalArgumentException("性别不能为空");
         }
         if (request.getLearningGoal() == null || request.getLearningGoal().trim().isEmpty()) {
-            throw new RuntimeException("Learning goal is required");
+            throw new IllegalArgumentException("学习目标不能为空");
         }
         if (request.getLearningPreference() == null || request.getLearningPreference().isEmpty()) {
-            throw new RuntimeException("Please select at least one learning preference");
+            throw new IllegalArgumentException("请至少选择一个学习偏好");
         }
         if (request.getCourseInterest() == null || request.getCourseInterest().isEmpty()) {
-            throw new RuntimeException("Please select at least one course interest");
+            throw new IllegalArgumentException("请至少选择一个课程兴趣");
         }
 
         // Unique check
         if (userMapper.findByUsername(request.getUsername()) != null) {
-            throw new RuntimeException("Username already exists");
+            throw new IllegalArgumentException("用户名已存在");
         }
         if (userMapper.findByPhone(request.getPhone()) != null) {
-            throw new RuntimeException("Phone number is already registered");
+            throw new IllegalArgumentException("手机号已被注册");
         }
         if (userMapper.findByEmail(request.getEmail()) != null) {
-            throw new RuntimeException("Email is already registered");
+            throw new IllegalArgumentException("邮箱已被注册");
         }
 
         User user = new User();
@@ -68,9 +66,11 @@ public class UserServiceImpl implements UserService {
         user.setPhone(request.getPhone());
         user.setEmail(request.getEmail());
         // 设置角色，如果未指定则默认为USER
-        user.setRole(request.getRole() != null && !request.getRole().trim().isEmpty() 
-                    ? request.getRole().trim().toUpperCase() 
-                    : "USER");
+        user.setRole(
+            request.getRole() != null && !request.getRole().trim().isEmpty()
+                ? request.getRole().trim().toUpperCase()
+                : "USER"
+        );
         user.setGender(request.getGender());
 
         // 头像：前端没传就用默认
@@ -96,15 +96,15 @@ public class UserServiceImpl implements UserService {
             if (exceptionMessage != null) {
                 String lowerMessage = exceptionMessage.toLowerCase();
                 if (lowerMessage.contains("username") || lowerMessage.contains("'user.username'")) {
-                    throw new RuntimeException("Username already exists");
+                    throw new IllegalArgumentException("用户名已存在");
                 } else if (lowerMessage.contains("phone") || lowerMessage.contains("'user.phone'")) {
-                    throw new RuntimeException("Phone number is already registered");
+                    throw new IllegalArgumentException("手机号已被注册");
                 } else if (lowerMessage.contains("email") || lowerMessage.contains("'user.email'")) {
-                    throw new RuntimeException("Email is already registered");
+                    throw new IllegalArgumentException("邮箱已被注册");
                 }
             }
             // 如果无法确定具体字段，抛出通用错误
-            throw new RuntimeException("Registration conflict. Please check if username, phone, or email is already in use");
+            throw new IllegalArgumentException("注册信息冲突，请检查用户名、手机号或邮箱是否已被使用");
         } catch (Exception e) {
             // 检查是否是SQL唯一性约束冲突
             Throwable cause = e.getCause();
@@ -113,11 +113,11 @@ public class UserServiceImpl implements UserService {
                 if (causeMessage != null && causeMessage.contains("Duplicate entry")) {
                     String lowerMessage = causeMessage.toLowerCase();
                     if (lowerMessage.contains("username") || lowerMessage.contains("'user.username'")) {
-                        throw new RuntimeException("用户名已存在");
+                        throw new IllegalArgumentException("用户名已存在");
                     } else if (lowerMessage.contains("phone") || lowerMessage.contains("'user.phone'")) {
-                        throw new RuntimeException("手机号已被注册");
+                        throw new IllegalArgumentException("手机号已被注册");
                     } else if (lowerMessage.contains("email") || lowerMessage.contains("'user.email'")) {
-                        throw new RuntimeException("邮箱已被注册");
+                        throw new IllegalArgumentException("邮箱已被注册");
                     }
                 }
             }
@@ -130,11 +130,11 @@ public class UserServiceImpl implements UserService {
     public User login(LoginRequest request) {
         User user = userMapper.findByUsernameOrPhone(request.getUsernameOrPhone());
         if (user == null || !user.getPassword().equals(request.getPassword())) {
-            throw new RuntimeException("Invalid username or password");
+            throw new RuntimeException("用户名或密码错误");
         }
         // 检查用户状态
         if ("FROZEN".equals(user.getStatus())) {
-            throw new RuntimeException("Account has been frozen. Please contact administrator");
+            throw new RuntimeException("账号已被冻结，请联系管理员");
         }
         return user;
     }
@@ -152,14 +152,22 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public void updateAvatar(Long userId, String avatarUrl) {
+        User user = new User();
+        user.setId(userId);
+        user.setAvatarUrl(avatarUrl);
+        userMapper.updateUserInfo(user);
+    }
+
+    @Override
     @Transactional
     public void updatePassword(Long userId, String oldPassword, String newPassword) {
         User user = userMapper.findById(userId);
         if (user == null) {
-            throw new RuntimeException("User not found");
+            throw new RuntimeException("用户不存在");
         }
         if (!user.getPassword().equals(oldPassword)) {
-            throw new RuntimeException("Incorrect current password");
+            throw new RuntimeException("原密码错误");
         }
         userMapper.updatePassword(userId, newPassword);
     }
@@ -169,7 +177,7 @@ public class UserServiceImpl implements UserService {
     public void resetPassword(String email, String newPassword) {
         User user = userMapper.findByEmail(email);
         if (user == null) {
-            throw new RuntimeException("Email is not registered");
+            throw new RuntimeException("邮箱尚未注册");
         }
         userMapper.updatePassword(user.getId(), newPassword);
     }
@@ -188,5 +196,12 @@ public class UserServiceImpl implements UserService {
             joiner.add(s);
         }
         return joiner.toString();
+    }
+
+    @Override
+    public List<User> searchUsers(String keyword) {
+        List<User> users = userMapper.pageQueryUser(0, 10, keyword);
+        users.forEach(user -> user.setPassword(null));
+        return users;
     }
 }

@@ -15,7 +15,9 @@
     border-radius: 14px;
     box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
     cursor: zoom-in;
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
 }
 
 .course-detail-image:hover {
@@ -74,4 +76,3 @@
         height: 180px;
     }
 }
-

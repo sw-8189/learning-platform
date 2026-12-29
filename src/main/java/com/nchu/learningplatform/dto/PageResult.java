@@ -1,9 +1,7 @@
-// learning-platform/src/main/java/com/nchu/learningplatform/dto/PageResult.java
 package com.nchu.learningplatform.dto;
 
-import lombok.Data;
-
 import java.util.List;
+import lombok.Data;
 
 @Data
 public class PageResult<T> {

@@ -1,4 +1,3 @@
-// learning-platform/src/main/java/com/nchu/learningplatform/service/impl/CourseServiceImpl.java
 package com.nchu.learningplatform.service.impl;
 
 import com.nchu.learningplatform.dto.PageResult;
@@ -9,34 +8,38 @@ import com.nchu.learningplatform.mapper.CourseMapper;
 import com.nchu.learningplatform.mapper.UserCourseMapper;
 import com.nchu.learningplatform.mapper.UserMapper;
 import com.nchu.learningplatform.service.CourseService;
-import jakarta.annotation.Resource;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class CourseServiceImpl implements CourseService {
 
     private static final Map<String, String> TAG_ALIASES = buildTagAliases();
 
-    @Resource
-    private CourseMapper courseMapper;
+    private final CourseMapper courseMapper;
 
-    @Resource
-    private UserCourseMapper userCourseMapper;
+    private final UserCourseMapper userCourseMapper;
 
-    @Resource
-    private UserMapper userMapper;
+    private final UserMapper userMapper;
 
     public PageResult<Course> pageQuery(Integer page, Integer size, String keyword) {
         return pageQuery(page, size, keyword, null, null, null);
     }
 
     @Override
-    public PageResult<Course> pageQuery(Integer page, Integer size, String keyword, String learningPreference, String courseInterest, String learningGoal) {
+    public PageResult<Course> pageQuery(
+        Integer page,
+        Integer size,
+        String keyword,
+        String learningPreference,
+        String courseInterest,
+        String learningGoal
+    ) {
         if (page == null || page < 1) page = 1;
         if (size == null || size < 1) size = 9;
         int offset = (page - 1) * size;
@@ -46,24 +49,24 @@ public class CourseServiceImpl implements CourseService {
         String learningGoalAlt = getTagAlias(learningGoal);
 
         List<Course> list = courseMapper.pageQuery(
-                offset,
-                size,
-                keyword,
-                normalizeFilter(learningPreference),
-                learningPreferenceAlt,
-                normalizeFilter(courseInterest),
-                courseInterestAlt,
-                normalizeFilter(learningGoal),
-                learningGoalAlt
+            offset,
+            size,
+            keyword,
+            normalizeFilter(learningPreference),
+            learningPreferenceAlt,
+            normalizeFilter(courseInterest),
+            courseInterestAlt,
+            normalizeFilter(learningGoal),
+            learningGoalAlt
         );
         long total = courseMapper.count(
-                keyword,
-                normalizeFilter(learningPreference),
-                learningPreferenceAlt,
-                normalizeFilter(courseInterest),
-                courseInterestAlt,
-                normalizeFilter(learningGoal),
-                learningGoalAlt
+            keyword,
+            normalizeFilter(learningPreference),
+            learningPreferenceAlt,
+            normalizeFilter(courseInterest),
+            courseInterestAlt,
+            normalizeFilter(learningGoal),
+            learningGoalAlt
         );
 
         return new PageResult<>(total, page, size, list);
@@ -77,11 +80,16 @@ public class CourseServiceImpl implements CourseService {
     @Override
     @Transactional
     public void joinCourse(Long userId, Long courseId) {
+        Course course = courseMapper.findById(courseId);
+        if (course == null) throw new IllegalArgumentException("课程不存在。");
+        if (course.getPrice() != null && course.getPrice() > 0) {
+            throw new IllegalArgumentException("这门课程需付款后才能加入。");
+        }
         // 检查是否已经加入
         List<UserCourse> existing = userCourseMapper.findByUserId(userId);
         for (UserCourse uc : existing) {
             if (uc.getCourseId().equals(courseId)) {
-                throw new RuntimeException("You have already joined this course.");
+                throw new RuntimeException("你已加入该课程。");
             }
         }
 
@@ -97,7 +105,7 @@ public class CourseServiceImpl implements CourseService {
     public void quitCourse(Long userId, Long courseId) {
         int deleted = userCourseMapper.deleteByUserIdAndCourseId(userId, courseId);
         if (deleted == 0) {
-            throw new RuntimeException("You have not joined this course.");
+            throw new RuntimeException("你还未加入该课程。");
         }
     }
 
@@ -115,9 +123,7 @@ public class CourseServiceImpl implements CourseService {
 
         // 获取用户已加入的课程ID
         List<UserCourse> userCourses = userCourseMapper.findByUserId(userId);
-        Set<Long> joinedCourseIds = userCourses.stream()
-                .map(UserCourse::getCourseId)
-                .collect(Collectors.toSet());
+        Set<Long> joinedCourseIds = userCourses.stream().map(UserCourse::getCourseId).collect(Collectors.toSet());
 
         // 获取所有课程
         List<Course> allCourses = courseMapper.pageQuery(0, 1000, null, null, null, null, null, null, null);
@@ -139,7 +145,7 @@ public class CourseServiceImpl implements CourseService {
             if (joinedCourseIds.contains(course.getId())) {
                 continue; // 跳过已加入的课程
             }
-            
+
             if (course.getTags() != null && !course.getTags().isEmpty()) {
                 String[] courseTags = course.getTags().split(",");
                 // 计算匹配度（匹配的标签数量）
@@ -166,21 +172,21 @@ public class CourseServiceImpl implements CourseService {
 
         // 如果没有推荐，返回所有未加入的课程
         if (recommended.isEmpty()) {
-            recommended = allCourses.stream()
-                    .filter(c -> !joinedCourseIds.contains(c.getId()))
-                    .collect(Collectors.toList());
+            recommended = allCourses
+                .stream()
+                .filter(c -> !joinedCourseIds.contains(c.getId()))
+                .collect(Collectors.toList());
         }
 
         // 去重
-        recommended = recommended.stream()
-                .distinct()
-                .collect(Collectors.toList());
+        recommended = recommended.stream().distinct().collect(Collectors.toList());
 
         // 分页
         long total = recommended.size();
         int fromIndex = Math.min(offset, recommended.size());
         int toIndex = Math.min(offset + size, recommended.size());
-        List<Course> pagedCourses = fromIndex < toIndex ? recommended.subList(fromIndex, toIndex) : Collections.emptyList();
+        List<Course> pagedCourses =
+            fromIndex < toIndex ? recommended.subList(fromIndex, toIndex) : Collections.emptyList();
 
         return new PageResult<>(total, page, size, pagedCourses);
     }
@@ -211,7 +217,7 @@ public class CourseServiceImpl implements CourseService {
         addAlias(aliases, "Independent Learning", "独立学习");
         addAlias(aliases, "Programming Development", "编程开发");
         addAlias(aliases, "Frontend Development", "前端开发");
-        addAlias(aliases, "Frontend Development", "前端学习");
+        aliases.put("前端学习", "Frontend Development");
         addAlias(aliases, "Backend Development", "后端开发");
         addAlias(aliases, "Data Science", "数据科学");
         addAlias(aliases, "Artificial Intelligence", "人工智能");
@@ -258,5 +264,10 @@ public class CourseServiceImpl implements CourseService {
                 tags.add(alias);
             }
         }
+    }
+
+    @Override
+    public List<Course> getEnrolledCourses(Long userId) {
+        return courseMapper.findEnrolled(userId);
     }
 }

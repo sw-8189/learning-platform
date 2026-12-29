@@ -1,0 +1,292 @@
+.sidebar .help-link {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    font: inherit;
+    text-align: left;
+}
+.help-symbol {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 18px;
+    height: 18px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: bold;
+}
+.study-reminder {
+    margin: 0 0 20px;
+    padding: 12px 16px;
+    width: 100%;
+    background: #ecfdf5;
+    border: 1px solid #9cdcca;
+    color: #125243;
+    text-align: left;
+    line-height: 1.5;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.study-reminder b {
+    text-decoration: underline;
+    margin-left: 6px;
+}
+.support-panel {
+    max-width: 940px;
+    margin-inline: auto;
+}
+.support-heading,
+.payment-actions,
+.help-topics,
+.help-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.support-heading {
+    justify-content: space-between;
+    color: #243b53;
+}
+.help-thread {
+    margin: 18px 0;
+    height: clamp(200px, 42vh, 520px);
+    overflow-y: auto;
+    border-block: 1px solid #d8e4ef;
+    padding: 10px 0;
+}
+.help-question,
+.help-answer {
+    width: fit-content;
+    max-width: 85%;
+    padding: 12px 16px;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+    margin-block: 10px;
+    line-height: 1.6;
+}
+.help-answer {
+    background: #eff5fb;
+    color: #243b53;
+}
+.help-question {
+    margin-left: auto;
+    background: #215fae;
+    color: white;
+}
+.help-topics button,
+.help-answer button {
+    color: #155799;
+    border: 1px solid #bed5eb;
+    background: white;
+    padding: 8px 12px;
+    font: inherit;
+    font-size: 14px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.help-topics button:hover,
+.help-answer button:hover {
+    background: #e1f0ff;
+}
+.help-answer button {
+    display: block;
+    margin-top: 10px;
+}
+.help-form {
+    margin-top: 16px;
+}
+.help-form input {
+    flex: 1;
+    min-width: 120px;
+}
+.help-form .primary-btn,
+.payment-dialog .primary-btn {
+    width: auto;
+    text-decoration: none;
+}
+.payment-dialog {
+    margin: auto;
+    width: min(440px, 92%);
+    padding: 26px;
+    border: 0;
+    border-radius: 8px;
+    color: #243b53;
+    overflow-wrap: anywhere;
+}
+.payment-dialog::backdrop {
+    background: rgba(12, 28, 50, 0.5);
+}
+.payment-dialog h2 {
+    font-size: 20px;
+}
+.payment-dialog strong {
+    font-size: 24px;
+}
+.payment-dialog p {
+    line-height: 1.5;
+    margin: 16px 0;
+}
+.order-number {
+    font-size: 13px;
+    color: #526680;
+}
+.tool-error {
+    color: #a01f31;
+}
+.heatmap-shell {
+    padding: 4px;
+}
+.checkin-dashboard,
+.checkin-dashboard > *,
+.checkin-heatmap-card {
+    min-width: 0;
+}
+.checkin-form,
+.heatmap-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: #344e65;
+    font-size: 14px;
+}
+.checkin-form {
+    align-items: flex-end;
+    flex-shrink: 0;
+}
+.checkin-form label {
+    display: grid;
+    gap: 5px;
+}
+.checkin-form input.form-input {
+    width: 140px;
+    margin: 0;
+    height: 44px;
+}
+.checkin-form .checkin-action-btn {
+    width: auto;
+    min-width: 120px;
+    margin: 0;
+    height: 44px;
+}
+.checkin-heatmap button {
+    cursor: pointer;
+    padding: 0;
+}
+.checkin-heatmap button:is(:focus-visible, [aria-pressed='true']:not(.today)) {
+    outline: 2px solid #173959;
+    outline-offset: 1px;
+}
+.heatmap-footer {
+    margin-top: 16px;
+    flex-wrap: wrap;
+}
+.heatmap-footer .heatmap-legend {
+    margin: 0;
+    color: #425b70;
+}
+.message-layout {
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+}
+.message-sidebar {
+    min-height: 0;
+}
+.message-header .chat-refresh {
+    margin-left: auto;
+    margin-right: 8px;
+    white-space: nowrap;
+}
+.message-user-info,
+.message-user-info > div,
+.message-input {
+    min-width: 0;
+}
+.message-user-name {
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+}
+@media (max-width: 900px) {
+    .sidebar.collapsed .sidebar-header,
+    .sidebar .sidebar-header {
+        padding: 6px 16px;
+        justify-content: space-between;
+    }
+    .sidebar.collapsed .brand-text {
+        display: inline !important;
+    }
+    .sidebar:not(.collapsed) {
+        max-height: 80dvh;
+    }
+    .sidebar-content {
+        max-height: none;
+    }
+}
+@media (max-width: 740px) {
+    .message-modal {
+        padding: 0;
+        max-width: 96vw;
+        max-height: 88dvh;
+    }
+    .message-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .message-sidebar {
+        display: none;
+    }
+    .message-modal :is(.message-header, .message-footer, .message-body) {
+        padding: 12px;
+        gap: 6px;
+    }
+    .message-header .message-user-avatar {
+        width: 34px;
+        height: 34px;
+    }
+    .message-header .chat-refresh,
+    .message-send-btn {
+        padding: 8px 12px;
+    }
+    .message-modal .message-input {
+        padding: 8px;
+    }
+}
+@media (max-width: 600px) {
+    .checkin-dashboard,
+    .checkin-heatmap-card {
+        padding: 12px;
+    }
+    .checkin-form {
+        flex-wrap: wrap;
+        align-items: end;
+    }
+    .checkin-form > * {
+        flex: 1;
+    }
+    .checkin-form input.form-input {
+        width: 100%;
+        min-width: 115px;
+    }
+    .heatmap-shell {
+        gap: 5px;
+    }
+    .heatmap-weekdays,
+    .checkin-heatmap {
+        grid-template-rows: repeat(7, 14px);
+        gap: 3px;
+    }
+    .checkin-heatmap {
+        flex: 1;
+        grid-auto-columns: minmax(8px, 1fr);
+    }
+    .checkin-heatmap button {
+        width: 100%;
+        height: 14px;
+    }
+    .heatmap-footer .heatmap-legend {
+        display: grid;
+        grid-template-columns: auto 1fr auto 1fr;
+        width: 100%;
+    }
+}

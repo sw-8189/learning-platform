@@ -1,10 +1,10 @@
 package com.nchu.learningplatform.service;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * EmailCodeService 单元测试
@@ -273,4 +273,3 @@ class EmailCodeServiceTest {
         assertFalse(emailCodeService.verifyCode(email2, code1), "邮箱2不应该验证邮箱1的验证码");
     }
 }
-

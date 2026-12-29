@@ -1,18 +1,16 @@
-// learning-platform/src/main/java/com/nchu/learningplatform/service/AdminService.java
 package com.nchu.learningplatform.service;
 
 import com.nchu.learningplatform.dto.PageResult;
 import com.nchu.learningplatform.entity.Course;
 import com.nchu.learningplatform.entity.User;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.util.Map;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 管理员服务接口
  */
 public interface AdminService {
-
+    boolean isAdmin(Long userId);
     // ==================== 用户管理 ====================
 
     /**
@@ -50,18 +48,41 @@ public interface AdminService {
     /**
      * 添加新课程
      */
-    Course addCourse(MultipartFile cover, String title, String description, String detailDescription,
-                     String level, String category, String teacher, String teacherIntro,
-                     Double price, String tags, String courseOutline, String courseImages,
-                     String duration);
+    Course addCourse(
+        MultipartFile cover,
+        String title,
+        String description,
+        String detailDescription,
+        String level,
+        String category,
+        String teacher,
+        String teacherIntro,
+        Double price,
+        String tags,
+        String courseOutline,
+        String courseImages,
+        String duration
+    );
 
     /**
      * 更新课程信息
      */
-    Course updateCourse(Long id, MultipartFile cover, String title, String description, String detailDescription,
-                        String level, String category, String teacher, String teacherIntro,
-                        Double price, String tags, String courseOutline, String courseImages,
-                        String duration);
+    Course updateCourse(
+        Long id,
+        MultipartFile cover,
+        String title,
+        String description,
+        String detailDescription,
+        String level,
+        String category,
+        String teacher,
+        String teacherIntro,
+        Double price,
+        String tags,
+        String courseOutline,
+        String courseImages,
+        String duration
+    );
 
     /**
      * 删除课程
@@ -84,4 +105,3 @@ public interface AdminService {
      */
     void sendAnnouncementToAllUsers(String title, String content, Long adminId);
 }
-

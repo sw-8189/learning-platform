@@ -1,9 +1,15 @@
 package com.nchu.learningplatform.service.impl;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
 import com.nchu.learningplatform.dto.LoginRequest;
 import com.nchu.learningplatform.dto.RegisterRequest;
 import com.nchu.learningplatform.entity.User;
 import com.nchu.learningplatform.mapper.UserMapper;
+import java.util.Arrays;
+import java.util.Collections;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -12,13 +18,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DuplicateKeyException;
-
-import java.util.Arrays;
-import java.util.Collections;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
 
 /**
  * UserServiceImpl 单元测试
@@ -228,9 +227,7 @@ class UserServiceImplTest {
         assertDoesNotThrow(() -> userService.register(validRegisterRequest));
 
         // Assert
-        verify(userMapper).insert(argThat(user -> 
-            "/image/avatar/default-avatar.png".equals(user.getAvatarUrl())
-        ));
+        verify(userMapper).insert(argThat(user -> "/image/avatar/default-avatar.png".equals(user.getAvatarUrl())));
     }
 
     @Test
@@ -247,9 +244,7 @@ class UserServiceImplTest {
         assertDoesNotThrow(() -> userService.register(validRegisterRequest));
 
         // Assert
-        verify(userMapper).insert(argThat(user -> 
-            "/uploads/avatar/custom.jpg".equals(user.getAvatarUrl())
-        ));
+        verify(userMapper).insert(argThat(user -> "/uploads/avatar/custom.jpg".equals(user.getAvatarUrl())));
     }
 
     @Test
@@ -266,9 +261,7 @@ class UserServiceImplTest {
         assertDoesNotThrow(() -> userService.register(validRegisterRequest));
 
         // Assert
-        verify(userMapper).insert(argThat(user -> 
-            "USER".equals(user.getRole())
-        ));
+        verify(userMapper).insert(argThat(user -> "USER".equals(user.getRole())));
     }
 
     @Test
@@ -285,9 +278,7 @@ class UserServiceImplTest {
         assertDoesNotThrow(() -> userService.register(validRegisterRequest));
 
         // Assert
-        verify(userMapper).insert(argThat(user -> 
-            "ADMIN".equals(user.getRole())
-        ));
+        verify(userMapper).insert(argThat(user -> "ADMIN".equals(user.getRole())));
     }
 
     @Test
@@ -297,8 +288,9 @@ class UserServiceImplTest {
         when(userMapper.findByUsername(anyString())).thenReturn(null);
         when(userMapper.findByPhone(anyString())).thenReturn(null);
         when(userMapper.findByEmail(anyString())).thenReturn(null);
-        when(userMapper.insert(any(User.class)))
-            .thenThrow(new DuplicateKeyException("Duplicate entry 'testuser' for key 'user.username'"));
+        when(userMapper.insert(any(User.class))).thenThrow(
+            new DuplicateKeyException("Duplicate entry 'testuser' for key 'user.username'")
+        );
 
         // Act & Assert
         RuntimeException exception = assertThrows(RuntimeException.class, () -> {
@@ -565,4 +557,3 @@ class UserServiceImplTest {
         verify(userMapper, times(1)).findByEmail(email);
     }
 }
-

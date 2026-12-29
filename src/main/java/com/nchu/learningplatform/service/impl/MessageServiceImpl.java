@@ -3,50 +3,52 @@ package com.nchu.learningplatform.service.impl;
 import com.nchu.learningplatform.entity.Message;
 import com.nchu.learningplatform.mapper.MessageMapper;
 import com.nchu.learningplatform.service.MessageService;
-import jakarta.annotation.Resource;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-
 @Service
+@RequiredArgsConstructor
 public class MessageServiceImpl implements MessageService {
 
-    @Resource
-    private MessageMapper messageMapper;
+    private final MessageMapper messageMapper;
 
     @Override
     @Transactional
     public Message sendMessage(Long senderId, Long receiverId, String content) {
         if (senderId == null || receiverId == null || content == null || content.trim().isEmpty()) {
-            throw new RuntimeException("参数不能为空");
+            throw new RuntimeException("请填写发送人和接收人。");
         }
         if (senderId.equals(receiverId)) {
-            throw new RuntimeException("不能给自己发消息");
+            throw new RuntimeException("不能给自己发送消息。");
         }
-        
+
         Message message = new Message();
         message.setSenderId(senderId);
         message.setReceiverId(receiverId);
         message.setContent(content.trim());
         message.setIsRead(false);
-        
+
         messageMapper.insert(message);
         return message;
     }
 
     @Override
+    @Transactional
     public List<Message> getConversation(Long userId1, Long userId2) {
         if (userId1 == null || userId2 == null) {
-            throw new RuntimeException("用户ID不能为空");
+            throw new RuntimeException("请提供用户编号。");
         }
-        return messageMapper.findConversation(userId1, userId2);
+        List<Message> messages = messageMapper.findConversation(userId1, userId2);
+        messageMapper.markAsRead(userId1, userId2);
+        return messages;
     }
 
     @Override
     public List<Message> getConversations(Long userId) {
         if (userId == null) {
-            throw new RuntimeException("用户ID不能为空");
+            throw new RuntimeException("请提供用户编号。");
         }
         return messageMapper.findConversationsByUserId(userId);
     }
@@ -67,7 +69,7 @@ public class MessageServiceImpl implements MessageService {
         }
         messageMapper.markAsRead(userId, senderId);
     }
-    
+
     @Override
     @Transactional
     public void markMessageAsRead(Long messageId, Long userId) {
@@ -78,4 +80,3 @@ public class MessageServiceImpl implements MessageService {
         messageMapper.markMessageAsRead(messageId, userId);
     }
 }
-

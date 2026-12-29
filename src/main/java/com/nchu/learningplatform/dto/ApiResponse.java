@@ -1,8 +1,8 @@
 package com.nchu.learningplatform.dto;
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
 
 /**
  * 统一API响应格式
@@ -11,6 +11,7 @@ import lombok.AllArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ApiResponse<T> {
+
     private boolean success;
     private String message;
     private T data;
@@ -20,7 +21,7 @@ public class ApiResponse<T> {
      * 成功响应
      */
     public static <T> ApiResponse<T> success(T data) {
-        return new ApiResponse<>(true, "Operation successful", data, 200);
+        return new ApiResponse<>(true, "操作成功", data, 200);
     }
 
     public static <T> ApiResponse<T> success(String message, T data) {
@@ -28,7 +29,7 @@ public class ApiResponse<T> {
     }
 
     public static ApiResponse<Void> success() {
-        return new ApiResponse<>(true, "Operation successful", null, 200);
+        return new ApiResponse<>(true, "操作成功", null, 200);
     }
 
     /**
@@ -50,4 +51,3 @@ public class ApiResponse<T> {
         return new ApiResponse<>(false, message, null, 403);
     }
 }
-

@@ -34,6 +34,16 @@
     </properties>
 
     <dependencies>
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.alipay.sdk</groupId>
+            <artifactId>alipay-sdk-java</artifactId>
+            <version>4.40.1125.ALL</version>
+        </dependency>
 
         <!-- Logback is provided by Spring Boot's logging starter; do not declare an explicit logback-classic version to avoid version conflicts. -->
 

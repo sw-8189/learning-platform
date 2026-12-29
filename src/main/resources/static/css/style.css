@@ -5,8 +5,16 @@
     padding: 0;
 }
 
-html, body {
-    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+html,
+body {
+    font-family:
+        'Microsoft YaHei',
+        'PingFang SC',
+        'Segoe UI',
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
     background: #f7fafc;
     color: #2d3748;
     font-weight: 500;
@@ -75,7 +83,10 @@ ul {
     border-radius: 999px;
     font-size: 0.95rem;
     color: #4a5568;
-    transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+    transition:
+        background 0.2s,
+        color 0.2s,
+        box-shadow 0.2s;
     font-weight: 600;
 }
 
@@ -144,7 +155,9 @@ ul {
     font-weight: 900;
     margin-bottom: 1.4rem;
     line-height: 1.2;
-    text-shadow: 0 4px 12px rgba(49, 130, 206, 0.2), 0 2px 4px rgba(0, 0, 0, 0.1);
+    text-shadow:
+        0 4px 12px rgba(49, 130, 206, 0.2),
+        0 2px 4px rgba(0, 0, 0, 0.1);
     letter-spacing: -0.02em;
     background: linear-gradient(135deg, #3182ce 0%, #63b3ed 50%, #ed8936 100%);
     -webkit-background-clip: text;
@@ -218,14 +231,18 @@ ul {
     background: #ffffff;
     border-radius: 1.25rem;
     padding: 1.5rem 1.75rem;
-    box-shadow: 0 10px 40px rgba(15, 23, 42, 0.12), 0 2px 8px rgba(49, 130, 206, 0.08);
+    box-shadow:
+        0 10px 40px rgba(15, 23, 42, 0.12),
+        0 2px 8px rgba(49, 130, 206, 0.08);
     border: 1px solid rgba(99, 179, 237, 0.1);
     transition: all 0.3s ease;
 }
 
 .dashboard-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 15px 50px rgba(15, 23, 42, 0.18), 0 4px 12px rgba(49, 130, 206, 0.12);
+    box-shadow:
+        0 15px 50px rgba(15, 23, 42, 0.18),
+        0 4px 12px rgba(49, 130, 206, 0.12);
     border-color: rgba(99, 179, 237, 0.2);
 }
 
@@ -286,14 +303,18 @@ ul {
     background: rgba(255, 255, 255, 0.95);
     border-radius: 1rem;
     padding: 1rem 1.2rem;
-    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.1), 0 2px 6px rgba(49, 130, 206, 0.06);
+    box-shadow:
+        0 6px 24px rgba(15, 23, 42, 0.1),
+        0 2px 6px rgba(49, 130, 206, 0.06);
     border: 1px solid rgba(99, 179, 237, 0.1);
     transition: all 0.3s ease;
 }
 
 .mini-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.15), 0 4px 10px rgba(49, 130, 206, 0.1);
+    box-shadow:
+        0 10px 30px rgba(15, 23, 42, 0.15),
+        0 4px 10px rgba(49, 130, 206, 0.1);
     border-color: rgba(99, 179, 237, 0.2);
     background: rgba(255, 255, 255, 1);
 }
@@ -339,7 +360,9 @@ ul {
     background: #ffffff;
     border-radius: 1.25rem;
     padding: 1.75rem 1.5rem;
-    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.1), 0 2px 8px rgba(49, 130, 206, 0.06);
+    box-shadow:
+        0 8px 30px rgba(15, 23, 42, 0.1),
+        0 2px 8px rgba(49, 130, 206, 0.06);
     border: 1.5px solid rgba(99, 179, 237, 0.1);
     position: relative;
     overflow: hidden;
@@ -361,7 +384,9 @@ ul {
 
 .feature-card:hover {
     transform: translateY(-6px);
-    box-shadow: 0 15px 40px rgba(15, 23, 42, 0.15), 0 4px 12px rgba(49, 130, 206, 0.12);
+    box-shadow:
+        0 15px 40px rgba(15, 23, 42, 0.15),
+        0 4px 12px rgba(49, 130, 206, 0.12);
     border-color: rgba(99, 179, 237, 0.25);
 }
 
@@ -450,14 +475,18 @@ ul {
     border-radius: 1.25rem;
     padding: 1.5rem 1rem;
     text-align: center;
-    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.1), 0 2px 6px rgba(49, 130, 206, 0.06);
+    box-shadow:
+        0 6px 24px rgba(15, 23, 42, 0.1),
+        0 2px 6px rgba(49, 130, 206, 0.06);
     border: 1px solid rgba(99, 179, 237, 0.1);
     transition: all 0.3s ease;
 }
 
 .stat-block:hover {
     transform: translateY(-4px);
-    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.15), 0 4px 10px rgba(49, 130, 206, 0.1);
+    box-shadow:
+        0 10px 30px rgba(15, 23, 42, 0.15),
+        0 4px 10px rgba(49, 130, 206, 0.1);
     border-color: rgba(99, 179, 237, 0.2);
 }
 
@@ -503,7 +532,11 @@ ul {
     align-items: center;
     justify-content: center;
     gap: 0.35rem;
-    transition: background 0.2s, color 0.2s, box-shadow 0.2s, transform 0.1s;
+    transition:
+        background 0.2s,
+        color 0.2s,
+        box-shadow 0.2s,
+        transform 0.1s;
 }
 
 .cancel-btn:hover {
@@ -677,7 +710,10 @@ textarea {
     border: 1.5px solid #cbd5e0;
     outline: none;
     font-size: 1rem;
-    transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+    transition:
+        border-color 0.15s,
+        box-shadow 0.15s,
+        background-color 0.15s;
     background: #f9fafb;
     font-weight: 500;
     box-sizing: border-box;
@@ -767,7 +803,9 @@ textarea {
     align-items: center;
     justify-content: center;
     color: #718096;
-    transition: color 0.2s ease, opacity 0.2s ease;
+    transition:
+        color 0.2s ease,
+        opacity 0.2s ease;
     z-index: 2;
     opacity: 0.7;
 }
@@ -890,8 +928,8 @@ textarea {
     padding: 0.5rem 0.75rem;
 }
 
-.register-page .checkbox-item input[type="checkbox"],
-.register-page .radio-item input[type="radio"] {
+.register-page .checkbox-item input[type='checkbox'],
+.register-page .radio-item input[type='radio'] {
     width: 1.25rem;
     height: 1.25rem;
     cursor: pointer;
@@ -943,7 +981,10 @@ textarea {
     gap: 1rem;
     background: #f9fafb;
     cursor: pointer;
-    transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    transition:
+        border-color 0.2s,
+        background 0.2s,
+        box-shadow 0.2s;
 }
 
 .attachment-upload-area:hover {
@@ -997,7 +1038,9 @@ textarea {
     border-radius: 999px;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.2s, transform 0.1s;
+    transition:
+        background 0.2s,
+        transform 0.1s;
 }
 
 .remove-attachment-btn:hover {
@@ -1610,7 +1653,9 @@ textarea {
     padding: 0.65rem 1.5rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.2s, box-shadow 0.2s;
+    transition:
+        background 0.2s,
+        box-shadow 0.2s;
 }
 
 .download-attachment-btn:hover {
@@ -1674,8 +1719,8 @@ textarea {
     font-size: 1.1rem;
 }
 
-.register-page .checkbox-item input[type="checkbox"],
-.register-page .radio-item input[type="radio"] {
+.register-page .checkbox-item input[type='checkbox'],
+.register-page .radio-item input[type='radio'] {
     width: 1.25rem;
     height: 1.25rem;
     cursor: pointer;
@@ -1724,7 +1769,9 @@ textarea {
     height: 100%;
     width: 0%;
     background: #f56565;
-    transition: width 0.2s ease, background 0.2s ease;
+    transition:
+        width 0.2s ease,
+        background 0.2s ease;
 }
 
 .password-rules {
@@ -1801,30 +1848,30 @@ textarea {
     .hero-title {
         font-size: 2.5rem;
     }
-    
+
     .hero-meta-item {
         padding: 0.6rem 1rem;
         font-size: 0.9rem;
     }
-    
+
     .hero-meta-icon {
         font-size: 1.2rem;
     }
-    
+
     .hero-meta-text {
         font-size: 0.9rem;
     }
-    
+
     .feature-icon {
         width: 64px;
         height: 64px;
     }
-    
+
     .feature-icon svg {
         width: 32px;
         height: 32px;
     }
-    
+
     .hero-layout {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -1865,83 +1912,83 @@ textarea {
         font-size: 2rem;
         line-height: 1.3;
     }
-    
+
     .hero-meta {
         flex-direction: column;
         gap: 0.75rem;
     }
-    
+
     .hero-meta-item {
         width: 100%;
         padding: 0.75rem 1rem;
         font-size: 0.85rem;
     }
-    
+
     .hero-meta-icon {
         font-size: 1.1rem;
     }
-    
+
     .hero-meta-text {
         font-size: 0.85rem;
     }
-    
+
     .feature-card {
         padding: 1.5rem 1.25rem;
     }
-    
+
     .feature-icon {
         width: 56px;
         height: 56px;
     }
-    
+
     .feature-icon svg {
         width: 28px;
         height: 28px;
     }
-    
+
     .feature-card h3 {
         font-size: 1.05rem;
     }
-    
+
     .feature-card p {
         font-size: 0.9rem;
     }
-    
+
     .dashboard-card {
         padding: 1.25rem 1.5rem;
     }
-    
+
     .mini-card {
         padding: 0.9rem 1rem;
     }
-    
+
     .stats-bar {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 0.75rem;
     }
-    
+
     .stat-block {
         padding: 1.25rem 0.75rem;
     }
-    
+
     .stat-number {
         font-size: 1.25rem;
     }
-    
+
     .stat-label {
         font-size: 0.8rem;
     }
-    
+
     .register-page .container {
         max-width: 95%;
         padding: 1rem 0.5rem;
     }
-    
+
     .register-page .register-card {
         max-width: 100%;
         padding: 1.5rem 1.25rem;
     }
-    
+
     .register-page .form-input {
         font-size: 16px; /* 防止移动端缩放 */
     }
@@ -1949,4 +1996,11 @@ textarea {
     .search-bar {
         flex-direction: column;
     }
+}
+
+.initially-hidden {
+    display: none;
+}
+.sample-progress {
+    width: 60%;
 }

@@ -1,7 +1,9 @@
 package com.nchu.learningplatform.controller;
 
+import com.nchu.learningplatform.service.SessionService;
 import com.nchu.learningplatform.service.StudyCheckInService;
-import jakarta.annotation.Resource;
+import java.util.Map;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -12,38 +14,33 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.Map;
-
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/api/check-ins")
 @CrossOrigin
 public class StudyCheckInController {
 
-    @Resource
-    private StudyCheckInService studyCheckInService;
+    private final StudyCheckInService studyCheckInService;
 
-    @Resource
-    private AuthController authController;
+    private final SessionService sessions;
 
     @GetMapping("/summary")
     public ResponseEntity<?> getSummary(@RequestHeader("Authorization") String token) {
-        Long userId = authController.getUserIdByToken(token);
+        Long userId = sessions.getUserIdByToken(token);
         if (userId == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("message", "Login has expired. Please sign in again."));
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("message", "登录已失效，请重新登录。"));
         }
         return ResponseEntity.ok(studyCheckInService.getSummary(userId));
     }
 
     @PostMapping("/today")
     public ResponseEntity<?> checkIn(
-            @RequestHeader("Authorization") String token,
-            @RequestBody(required = false) Map<String, Object> payload
+        @RequestHeader("Authorization") String token,
+        @RequestBody(required = false) Map<String, Object> payload
     ) {
-        Long userId = authController.getUserIdByToken(token);
+        Long userId = sessions.getUserIdByToken(token);
         if (userId == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("message", "Login has expired. Please sign in again."));
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("message", "登录已失效，请重新登录。"));
         }
 
         Integer studyMinutes = parseStudyMinutes(payload);

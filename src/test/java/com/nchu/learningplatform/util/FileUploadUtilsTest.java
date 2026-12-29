@@ -1,14 +1,13 @@
 package com.nchu.learningplatform.util;
 
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.nio.file.Path;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.nio.file.Path;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * FileUploadUtils 单元测试
@@ -228,9 +227,13 @@ class FileUploadUtilsTest {
         String subDir = "avatar";
 
         // Act & Assert
-        assertThrows(IllegalArgumentException.class, () -> {
-            FileUploadUtils.uploadFile(file, uploadDir, subDir);
-        }, "null文件应该抛出IllegalArgumentException");
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> {
+                FileUploadUtils.uploadFile(file, uploadDir, subDir);
+            },
+            "null文件应该抛出IllegalArgumentException"
+        );
     }
 
     @Test
@@ -243,9 +246,13 @@ class FileUploadUtilsTest {
         String subDir = "avatar";
 
         // Act & Assert
-        assertThrows(IllegalArgumentException.class, () -> {
-            FileUploadUtils.uploadFile(file, uploadDir, subDir);
-        }, "空文件应该抛出IllegalArgumentException");
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> {
+                FileUploadUtils.uploadFile(file, uploadDir, subDir);
+            },
+            "空文件应该抛出IllegalArgumentException"
+        );
     }
 
     @Test
@@ -258,9 +265,13 @@ class FileUploadUtilsTest {
         String subDir = "avatar";
 
         // Act & Assert
-        assertThrows(IllegalArgumentException.class, () -> {
-            FileUploadUtils.uploadFile(file, uploadDir, subDir);
-        }, "文件大小超过限制应该抛出IllegalArgumentException");
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> {
+                FileUploadUtils.uploadFile(file, uploadDir, subDir);
+            },
+            "文件大小超过限制应该抛出IllegalArgumentException"
+        );
     }
 
     @Test
@@ -273,9 +284,13 @@ class FileUploadUtilsTest {
         String subDir = "avatar";
 
         // Act & Assert
-        assertThrows(IllegalArgumentException.class, () -> {
-            FileUploadUtils.uploadFile(file, uploadDir, subDir);
-        }, "不支持的文件类型应该抛出IllegalArgumentException");
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> {
+                FileUploadUtils.uploadFile(file, uploadDir, subDir);
+            },
+            "不支持的文件类型应该抛出IllegalArgumentException"
+        );
     }
 
     @Test
@@ -312,4 +327,3 @@ class FileUploadUtilsTest {
         assertTrue(result.startsWith("/uploads/course/"));
     }
 }
-

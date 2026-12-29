@@ -1,9 +1,9 @@
 package com.nchu.learningplatform.mapper;
 
 import com.nchu.learningplatform.entity.Comment;
+import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import java.util.List;
 
 @Mapper
 public interface CommentMapper {
@@ -19,4 +19,3 @@ public interface CommentMapper {
     int unsetBestAnswer(@Param("postId") Long postId);
     long countAll();
 }
-

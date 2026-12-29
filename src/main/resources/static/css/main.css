@@ -487,8 +487,13 @@
 }
 
 @keyframes dotPulse {
-    0%, 100% { box-shadow: 0 0 10px rgba(49, 130, 206, 0.5); }
-    50% { box-shadow: 0 0 16px rgba(49, 130, 206, 0.8); }
+    0%,
+    100% {
+        box-shadow: 0 0 10px rgba(49, 130, 206, 0.5);
+    }
+    50% {
+        box-shadow: 0 0 16px rgba(49, 130, 206, 0.8);
+    }
 }
 
 /* 分隔线 */
@@ -512,8 +517,13 @@
 }
 
 @keyframes dividerShine {
-    0%, 100% { transform: translateX(-100%); }
-    50% { transform: translateX(100%); }
+    0%,
+    100% {
+        transform: translateX(-100%);
+    }
+    50% {
+        transform: translateX(100%);
+    }
 }
 
 /* 模块2：核心功能 */
@@ -612,11 +622,12 @@
 }
 
 @keyframes breathingBar {
-    0%, 100% { 
+    0%,
+    100% {
         width: 4px;
         box-shadow: 0 0 16px rgba(49, 130, 206, 0.5);
     }
-    50% { 
+    50% {
         width: 5px;
         box-shadow: 0 0 20px rgba(49, 130, 206, 0.7);
     }
@@ -645,8 +656,12 @@
 }
 
 @keyframes spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 /* 底部固定区 */
@@ -744,7 +759,9 @@
     opacity: 0;
     width: 0;
     overflow: hidden;
-    transition: opacity 0.2s ease, width 0.2s ease;
+    transition:
+        opacity 0.2s ease,
+        width 0.2s ease;
     white-space: nowrap;
 }
 
@@ -859,7 +876,9 @@
     border: 2px solid #e2e8f0;
     border-radius: 8px;
     font-size: 14px;
-    transition: border-color 0.2s, box-shadow 0.2s;
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
     background: #fff;
 }
 
@@ -1480,7 +1499,7 @@
     background: #a0aec0;
 }
 
- .message-loading,
+.message-loading,
 .message-empty {
     display: flex;
     flex-direction: column;
@@ -1700,7 +1719,9 @@
     padding: 0.6rem 0.55rem;
     border-radius: 0.75rem;
     cursor: pointer;
-    transition: background 0.15s ease, transform 0.1s ease;
+    transition:
+        background 0.15s ease,
+        transform 0.1s ease;
 }
 
 .message-conversation-item:hover {
@@ -1903,7 +1924,9 @@
     border-radius: 20px;
     padding: 2rem 1.75rem;
     color: #1a202c;
-    box-shadow: 0 8px 32px rgba(49, 130, 206, 0.15), 0 2px 8px rgba(15, 23, 42, 0.08);
+    box-shadow:
+        0 8px 32px rgba(49, 130, 206, 0.15),
+        0 2px 8px rgba(15, 23, 42, 0.08);
     border: 1px solid rgba(99, 179, 237, 0.2);
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     position: relative;
@@ -1937,8 +1960,13 @@
 }
 
 @keyframes shimmer {
-    0%, 100% { opacity: 0; }
-    50% { opacity: 0.3; }
+    0%,
+    100% {
+        opacity: 0;
+    }
+    50% {
+        opacity: 0.3;
+    }
 }
 
 .admin-stat-card:nth-child(1) {
@@ -1979,7 +2007,9 @@
 
 .admin-stat-card:hover {
     transform: translateY(-8px) scale(1.02);
-    box-shadow: 0 20px 50px rgba(49, 130, 206, 0.4), 0 8px 20px rgba(15, 23, 42, 0.15);
+    box-shadow:
+        0 20px 50px rgba(49, 130, 206, 0.4),
+        0 8px 20px rgba(15, 23, 42, 0.15);
 }
 
 .admin-stat-card:hover::before {
@@ -2049,7 +2079,9 @@
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(247, 250, 252, 0.98) 100%);
     border-radius: 20px;
     padding: 2rem;
-    box-shadow: 0 8px 32px rgba(49, 130, 206, 0.12), 0 2px 8px rgba(15, 23, 42, 0.08);
+    box-shadow:
+        0 8px 32px rgba(49, 130, 206, 0.12),
+        0 2px 8px rgba(15, 23, 42, 0.08);
     border: 1px solid rgba(99, 179, 237, 0.2);
     backdrop-filter: blur(10px);
     position: relative;
@@ -2221,24 +2253,26 @@
 
 .form-input,
 textarea,
-input[type="text"],
-input[type="email"],
-input[type="password"] {
+input[type='text'],
+input[type='email'],
+input[type='password'] {
     width: 100%;
     padding: 0.75rem;
     border-radius: 0.5rem;
     border: 1px solid #cbd5e0;
     outline: none;
     font-size: 1rem;
-    transition: border-color 0.15s, box-shadow 0.15s;
+    transition:
+        border-color 0.15s,
+        box-shadow 0.15s;
     background: #fff;
 }
 
 .form-input:focus,
 textarea:focus,
-input[type="text"]:focus,
-input[type="email"]:focus,
-input[type="password"]:focus {
+input[type='text']:focus,
+input[type='email']:focus,
+input[type='password']:focus {
     border-color: #3182ce;
     box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
 }
@@ -2505,7 +2539,9 @@ input[type="password"]:focus {
     box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
     position: relative;
     overflow: hidden;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 .feature-card.course-card {
@@ -2622,7 +2658,9 @@ input[type="password"]:focus {
     border-radius: 0.5rem;
     font-size: 1rem;
     outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
 }
 
 .search-input:focus {
@@ -2638,7 +2676,9 @@ input[type="password"]:focus {
     background: white;
     cursor: pointer;
     outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
     min-width: 120px;
 }
 
@@ -2656,7 +2696,9 @@ input[type="password"]:focus {
     font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.2s, transform 0.1s;
+    transition:
+        background 0.2s,
+        transform 0.1s;
 }
 
 .search-btn-primary:hover {
@@ -2676,7 +2718,9 @@ input[type="password"]:focus {
     font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.2s, transform 0.1s;
+    transition:
+        background 0.2s,
+        transform 0.1s;
 }
 
 .search-btn-reset:hover {
@@ -2892,7 +2936,9 @@ input[type="password"]:focus {
 }
 
 @keyframes spin {
-    to { transform: rotate(360deg); }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 .error-container {
@@ -2905,8 +2951,14 @@ input[type="password"]:focus {
 }
 
 @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* 课程头部信息 */
@@ -3360,16 +3412,16 @@ input[type="password"]:focus {
     .course-detail-hero {
         grid-template-columns: 1fr;
     }
-    
+
     .course-detail-meta-grid {
         grid-template-columns: repeat(2, 1fr);
     }
-    
+
     .course-detail-actions {
         flex-direction: column;
         align-items: stretch;
     }
-    
+
     .join-course-btn {
         width: 100%;
     }
@@ -4137,8 +4189,9 @@ input[type="password"]:focus {
 /* 社区面板样式 */
 .community-panel {
     padding: 2rem;
-    background: radial-gradient(circle at top left, #e0f2ff 0, rgba(224, 242, 255, 0) 45%),
-                radial-gradient(circle at bottom right, #e6fffa 0, rgba(230, 255, 250, 0) 45%);
+    background:
+        radial-gradient(circle at top left, #e0f2ff 0, rgba(224, 242, 255, 0) 45%),
+        radial-gradient(circle at bottom right, #e6fffa 0, rgba(230, 255, 250, 0) 45%);
 }
 
 .community-header {
@@ -4551,22 +4604,22 @@ input[type="password"]:focus {
     .post-detail-card {
         padding: 1.5rem;
     }
-    
+
     .post-detail-title {
         font-size: 1.5rem;
     }
-    
+
     .post-detail-content-text {
         font-size: 1rem;
         line-height: 1.7;
         margin-bottom: 1.5rem;
     }
-    
+
     .post-detail-card .post-tags {
         margin-top: 1.5rem;
         margin-bottom: 1rem;
     }
-    
+
     .post-detail-card .post-tag {
         padding: 0.15rem 0.5rem;
         font-size: 0.75rem;
@@ -4577,16 +4630,16 @@ input[type="password"]:focus {
     .post-detail-card {
         padding: 1rem;
     }
-    
+
     .post-detail-title {
         font-size: 1.25rem;
     }
-    
+
     .post-detail-content-text {
         font-size: 0.95rem;
         line-height: 1.6;
     }
-    
+
     .post-detail-card .post-tags {
         margin-top: 1.25rem;
     }
@@ -5058,4 +5111,77 @@ input[type="password"]:focus {
         overflow: visible;
         padding: 1rem;
     }
+}
+
+.stop-main {
+    stop-color: #3182ce;
+    stop-opacity: 1;
+}
+.stop-light {
+    stop-color: #63b3ed;
+    stop-opacity: 1;
+}
+.password-section {
+    margin-top: 2rem;
+}
+.course-action-row {
+    margin-top: 1rem;
+}
+.course-action {
+    width: 100%;
+    padding: 0.5rem;
+}
+.course-tabs {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+.course-tab {
+    padding: 0.5rem 1.5rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.5rem;
+    background: white;
+    cursor: pointer;
+}
+.enrolled-action {
+    width: 100%;
+    padding: 0.5rem;
+    background: #a0aec0;
+    cursor: not-allowed;
+}
+.chat-link {
+    cursor: pointer;
+}
+.post-options {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+.chart-distribution {
+    width: 100%;
+    height: 360px;
+}
+.chart-preference {
+    width: 100%;
+    height: 320px;
+}
+.chart-popular {
+    width: 100%;
+    height: 380px;
+}
+.file-picker {
+    display: none;
+}
+.preview-overlay {
+    z-index: 10000;
+}
+.preview-close {
+    z-index: 10001;
+    position: relative;
+    cursor: pointer;
+}
+.course-tabs .course-tab.active {
+    background: #3182ce;
+    color: white;
+    border-color: #3182ce;
 }

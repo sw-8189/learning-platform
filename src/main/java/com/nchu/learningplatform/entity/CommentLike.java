@@ -1,13 +1,13 @@
 package com.nchu.learningplatform.entity;
 
-import lombok.Data;
 import java.time.LocalDateTime;
+import lombok.Data;
 
 @Data
 public class CommentLike {
+
     private Long id;
     private Long commentId;
     private Long userId;
     private LocalDateTime createTime;
 }
-

@@ -1,5 +1,10 @@
 package com.nchu.learningplatform.controller;
 
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
 import com.nchu.learningplatform.entity.User;
 import com.nchu.learningplatform.service.EmailCodeService;
 import com.nchu.learningplatform.service.UserService;
@@ -13,17 +18,17 @@ import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 
-
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-
 /**
  * AuthController 单元测试
  * 测试认证控制器的各种功能
  */
-@WebMvcTest(AuthController.class)
+@WebMvcTest(value = AuthController.class, properties = "app.upload.avatar-dir=target/test-avatars")
+@org.springframework.test.context.ContextConfiguration(classes = AuthController.class)
+@org.springframework.context.annotation.Import({
+    com.nchu.learningplatform.service.AuthService.class,
+    com.nchu.learningplatform.service.SessionService.class,
+    com.nchu.learningplatform.service.UploadService.class,
+})
 @DisplayName("认证控制器测试")
 class AuthControllerTest {
 
@@ -44,12 +49,14 @@ class AuthControllerTest {
     @BeforeEach
     void setUp() {
         testUser = new User();
+        testUser.setPassword("not-for-serialization");
         testUser.setId(1L);
         testUser.setUsername("testuser");
         testUser.setEmail("test@example.com");
         testUser.setPhone("13800138000");
         testUser.setPassword("test123");
         testUser.setStatus("ACTIVE");
+        testUser.setRole("USER");
     }
 
     @Test
@@ -66,11 +73,12 @@ class AuthControllerTest {
         when(mailUtils.sendMail(eq(email), anyString(), anyString())).thenReturn(true);
 
         // Act & Assert
-        mockMvc.perform(post("/api/auth/send-code")
-                .param("email", email)
-                .contentType(MediaType.APPLICATION_FORM_URLENCODED))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.message").value("验证码已发送到您的邮箱，请查收"));
+        mockMvc
+            .perform(
+                post("/api/auth/send-code").param("email", email).contentType(MediaType.APPLICATION_FORM_URLENCODED)
+            )
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.message").value("验证码已发送到你的邮箱，请查收"));
 
         verify(emailCodeService, times(1)).generateCode();
         verify(emailCodeService, times(1)).saveCode(email, code);
@@ -84,11 +92,12 @@ class AuthControllerTest {
         String email = "invalid-email";
 
         // Act & Assert
-        mockMvc.perform(post("/api/auth/send-code")
-                .param("email", email)
-                .contentType(MediaType.APPLICATION_FORM_URLENCODED))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("邮箱格式不正确"));
+        mockMvc
+            .perform(
+                post("/api/auth/send-code").param("email", email).contentType(MediaType.APPLICATION_FORM_URLENCODED)
+            )
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.message").value("邮箱格式不正确"));
 
         verify(emailCodeService, never()).generateCode();
         verify(mailUtils, never()).sendMail(anyString(), anyString(), anyString());
@@ -101,11 +110,12 @@ class AuthControllerTest {
         String email = "";
 
         // Act & Assert
-        mockMvc.perform(post("/api/auth/send-code")
-                .param("email", email)
-                .contentType(MediaType.APPLICATION_FORM_URLENCODED))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("邮箱格式不正确"));
+        mockMvc
+            .perform(
+                post("/api/auth/send-code").param("email", email).contentType(MediaType.APPLICATION_FORM_URLENCODED)
+            )
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.message").value("邮箱格式不正确"));
     }
 
     @Test
@@ -114,14 +124,16 @@ class AuthControllerTest {
         // Arrange
         String email = "existing@example.com";
 
+        when(emailCodeService.canSendCode(email)).thenReturn(true);
         when(userService.existsByEmail(email)).thenReturn(true);
 
         // Act & Assert
-        mockMvc.perform(post("/api/auth/send-code")
-                .param("email", email)
-                .contentType(MediaType.APPLICATION_FORM_URLENCODED))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("该邮箱已被注册"));
+        mockMvc
+            .perform(
+                post("/api/auth/send-code").param("email", email).contentType(MediaType.APPLICATION_FORM_URLENCODED)
+            )
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.message").value("该邮箱已被注册"));
 
         verify(emailCodeService, never()).generateCode();
     }
@@ -137,12 +149,13 @@ class AuthControllerTest {
         when(emailCodeService.getRemainingWaitTime(email)).thenReturn(30L);
 
         // Act & Assert
-        mockMvc.perform(post("/api/auth/send-code")
-                .param("email", email)
-                .contentType(MediaType.APPLICATION_FORM_URLENCODED))
-                .andExpect(status().isTooManyRequests())
-                .andExpect(jsonPath("$.message").exists())
-                .andExpect(jsonPath("$.remainingTime").value(30));
+        mockMvc
+            .perform(
+                post("/api/auth/send-code").param("email", email).contentType(MediaType.APPLICATION_FORM_URLENCODED)
+            )
+            .andExpect(status().isTooManyRequests())
+            .andExpect(jsonPath("$.message").exists())
+            .andExpect(jsonPath("$.remainingTime").value(30));
 
         verify(emailCodeService, never()).generateCode();
     }
@@ -157,12 +170,15 @@ class AuthControllerTest {
         when(emailCodeService.checkCode(email, code)).thenReturn(true);
 
         // Act & Assert
-        mockMvc.perform(post("/api/auth/check-code")
-                .param("email", email)
-                .param("emailCode", code)
-                .contentType(MediaType.APPLICATION_FORM_URLENCODED))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.message").value("验证码正确"));
+        mockMvc
+            .perform(
+                post("/api/auth/check-code")
+                    .param("email", email)
+                    .param("emailCode", code)
+                    .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+            )
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.message").value("验证码正确"));
 
         verify(emailCodeService, times(1)).checkCode(email, code);
     }
@@ -177,12 +193,15 @@ class AuthControllerTest {
         when(emailCodeService.checkCode(email, code)).thenReturn(false);
 
         // Act & Assert
-        mockMvc.perform(post("/api/auth/check-code")
-                .param("email", email)
-                .param("emailCode", code)
-                .contentType(MediaType.APPLICATION_FORM_URLENCODED))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("验证码错误或已过期，请检查后重试"));
+        mockMvc
+            .perform(
+                post("/api/auth/check-code")
+                    .param("email", email)
+                    .param("emailCode", code)
+                    .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+            )
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.message").value("验证码错误或已过期，请检查后重试"));
     }
 
     @Test
@@ -193,12 +212,15 @@ class AuthControllerTest {
         String code = "123456";
 
         // Act & Assert
-        mockMvc.perform(post("/api/auth/check-code")
-                .param("email", email)
-                .param("emailCode", code)
-                .contentType(MediaType.APPLICATION_FORM_URLENCODED))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("邮箱不能为空"));
+        mockMvc
+            .perform(
+                post("/api/auth/check-code")
+                    .param("email", email)
+                    .param("emailCode", code)
+                    .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+            )
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.message").value("邮箱不能为空"));
     }
 
     @Test
@@ -209,12 +231,15 @@ class AuthControllerTest {
         String code = "";
 
         // Act & Assert
-        mockMvc.perform(post("/api/auth/check-code")
-                .param("email", email)
-                .param("emailCode", code)
-                .contentType(MediaType.APPLICATION_FORM_URLENCODED))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("验证码不能为空"));
+        mockMvc
+            .perform(
+                post("/api/auth/check-code")
+                    .param("email", email)
+                    .param("emailCode", code)
+                    .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+            )
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.message").value("验证码不能为空"));
     }
 
     @Test
@@ -222,26 +247,33 @@ class AuthControllerTest {
     void testRegister_ValidRequest() throws Exception {
         // Arrange
         MockMultipartFile avatarFile = new MockMultipartFile(
-                "avatar", "avatar.jpg", "image/jpeg", "fake image content".getBytes()
+            "avatar",
+            "avatar.jpg",
+            "image/jpeg",
+            "fake image content".getBytes()
         );
 
+        when(emailCodeService.verifyCode("test@example.com", "123456")).thenReturn(true);
         doNothing().when(userService).register(any());
 
         // Act & Assert
-        mockMvc.perform(multipart("/api/auth/register")
-                .file(avatarFile)
-                .param("username", "testuser")
-                .param("phone", "13800138000")
-                .param("email", "test@example.com")
-                .param("password", "test123")
-                .param("gender", "男")
-                .param("learningGoal", "职业提升")
-                .param("learningPreference", "视觉学习", "听觉学习")
-                .param("courseInterest", "编程开发", "前端学习")
-                .param("emailCode", "123456")
-                .param("userRole", "USER"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.message").value("注册成功，请登录"));
+        mockMvc
+            .perform(
+                multipart("/api/auth/register")
+                    .file(avatarFile)
+                    .param("username", "testuser")
+                    .param("phone", "13800138000")
+                    .param("email", "test@example.com")
+                    .param("password", "test123")
+                    .param("gender", "男")
+                    .param("learningGoal", "职业提升")
+                    .param("learningPreference", "视觉学习", "听觉学习")
+                    .param("courseInterest", "编程开发", "前端学习")
+                    .param("emailCode", "123456")
+                    .param("userRole", "USER")
+            )
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.message").value("注册成功，请登录"));
 
         verify(userService, times(1)).register(any());
     }
@@ -249,16 +281,11 @@ class AuthControllerTest {
     @Test
     @DisplayName("测试用户注册 - 异常情况：缺少必填参数")
     void testRegister_MissingRequiredFields() throws Exception {
-        // Arrange
-        doThrow(new RuntimeException("用户名不能为空")).when(userService).register(any());
+        mockMvc
+            .perform(multipart("/api/auth/register").param("phone", "13800138000").param("email", "test@example.com"))
+            .andExpect(status().isBadRequest());
 
-        // Act & Assert
-        mockMvc.perform(multipart("/api/auth/register")
-                .param("phone", "13800138000")
-                .param("email", "test@example.com"))
-                .andExpect(status().isBadRequest());
-
-        verify(userService, times(1)).register(any());
+        verify(userService, never()).register(any());
     }
 
     @Test
@@ -268,13 +295,17 @@ class AuthControllerTest {
         when(userService.login(any())).thenReturn(testUser);
 
         // Act & Assert
-        mockMvc.perform(post("/api/auth/login")
-                .param("usernameOrPhone", "testuser")
-                .param("password", "test123")
-                .contentType(MediaType.APPLICATION_FORM_URLENCODED))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.id").value(1))
-                .andExpect(jsonPath("$.data.username").value("testuser"));
+        mockMvc
+            .perform(
+                post("/api/auth/login")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"usernameOrPhone\":\"testuser\",\"password\":\"test123\"}")
+            )
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.userId").value(1))
+            .andExpect(jsonPath("$.token").isNotEmpty())
+            .andExpect(jsonPath("$.username").value("testuser"))
+            .andExpect(jsonPath("$.password").doesNotExist());
 
         verify(userService, times(1)).login(any());
     }
@@ -286,12 +317,14 @@ class AuthControllerTest {
         when(userService.login(any())).thenThrow(new RuntimeException("用户名或密码错误"));
 
         // Act & Assert
-        mockMvc.perform(post("/api/auth/login")
-                .param("usernameOrPhone", "testuser")
-                .param("password", "wrongpassword")
-                .contentType(MediaType.APPLICATION_FORM_URLENCODED))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("用户名或密码错误"));
+        mockMvc
+            .perform(
+                post("/api/auth/login")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"usernameOrPhone\":\"testuser\",\"password\":\"wrongpassword\"}")
+            )
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.message").value("用户名或密码错误，请检查后重试。"));
     }
 
     @Test
@@ -301,21 +334,36 @@ class AuthControllerTest {
         when(userService.login(any())).thenThrow(new RuntimeException("账号已被冻结，请联系管理员"));
 
         // Act & Assert
-        mockMvc.perform(post("/api/auth/login")
-                .param("usernameOrPhone", "testuser")
-                .param("password", "test123")
-                .contentType(MediaType.APPLICATION_FORM_URLENCODED))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("账号已被冻结，请联系管理员"));
+        mockMvc
+            .perform(
+                post("/api/auth/login")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"usernameOrPhone\":\"testuser\",\"password\":\"test123\"}")
+            )
+            .andExpect(status().isForbidden())
+            .andExpect(jsonPath("$.message").value("账号已被冻结，无法登录。如有疑问，请联系平台管理员或客服。"));
     }
 
     @Test
     @DisplayName("测试验证Token - 正常场景：有效Token")
     void testVerifyToken_ValidToken() throws Exception {
-        // 注意：这里需要根据实际的token验证逻辑来mock
-        // 由于AuthController使用内存存储token，需要实际设置token
-        // 暂时跳过，需要实际运行应用来测试
-        // TODO: 实现token验证测试
+        when(userService.login(any())).thenReturn(testUser);
+        when(userService.getById(1L)).thenReturn(testUser);
+        String response = mockMvc
+            .perform(
+                post("/api/auth/login")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"usernameOrPhone\":\"testuser\",\"password\":\"test123\"}")
+            )
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+        String token = new com.fasterxml.jackson.databind.ObjectMapper().readTree(response).get("token").asText();
+        mockMvc
+            .perform(get("/api/auth/me").header("Authorization", token))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.username").value("testuser"))
+            .andExpect(jsonPath("$.password").doesNotExist());
     }
 
     @Test
@@ -325,10 +373,9 @@ class AuthControllerTest {
         String token = "invalid-token";
 
         // Act & Assert
-        mockMvc.perform(get("/api/auth/verify")
-                .param("token", token))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Token无效或已过期"));
+        mockMvc
+            .perform(get("/api/auth/me").header("Authorization", token))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.message").value("请先登录或重新登录"));
     }
 }
-

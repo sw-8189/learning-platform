@@ -3,15 +3,15 @@ package com.nchu.learningplatform.util;
 import jakarta.mail.*;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
+import java.util.Properties;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-
-import java.util.Properties;
 
 /**
  * 发邮件工具类
  */
 @Component
+@lombok.extern.slf4j.Slf4j
 public final class MailUtils {
 
     @Value("${app.mail.user}")
@@ -34,7 +34,7 @@ public final class MailUtils {
             props.put("mail.smtp.port", "587");
             props.put("mail.smtp.starttls.enable", "true");
             props.put("mail.smtp.starttls.required", "true");
-            
+
             // 发件人的账号
             props.put("mail.user", USER);
             // 发件人的密码
@@ -76,9 +76,8 @@ public final class MailUtils {
             Transport.send(message);
             return true;
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("MailUtils 处理失败", e);
         }
         return false;
     }
 }
-

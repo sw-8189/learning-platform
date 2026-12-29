@@ -141,4 +141,9 @@
         GROUP BY month
         ORDER BY month
     </select>
+    <select id="findSupportAgent" resultType="map">
+        SELECT id, username FROM user
+        WHERE role = 'ADMIN' AND status = 'ACTIVE' AND id != #{userId}
+        ORDER BY id LIMIT 1
+    </select>
 </mapper>

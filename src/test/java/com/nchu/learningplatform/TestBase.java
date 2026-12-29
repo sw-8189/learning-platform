@@ -17,4 +17,3 @@ import org.springframework.transaction.annotation.Transactional;
 public abstract class TestBase {
     // 基础测试类，可以在这里添加通用的测试工具方法
 }
-

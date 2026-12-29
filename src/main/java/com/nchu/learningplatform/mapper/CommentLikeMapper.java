@@ -10,4 +10,3 @@ public interface CommentLikeMapper {
     CommentLike findByCommentIdAndUserId(@Param("commentId") Long commentId, @Param("userId") Long userId);
     int delete(@Param("commentId") Long commentId, @Param("userId") Long userId);
 }
-
