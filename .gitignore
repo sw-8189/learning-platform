@@ -27,6 +27,8 @@ application-local.yml
 application-prod.yml
 .env
 .env.local
+/.local-backups/
+/.local-reports/
 
 # 操作系统文件
 .DS_Store

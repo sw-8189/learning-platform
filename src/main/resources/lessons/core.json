@@ -1,0 +1,207 @@
+[
+  {
+    "courseId": 1,
+    "title": "Java 基础入门",
+    "chapters": [
+      {
+        "title": "Java开发环境搭建",
+        "file": "java/01.md",
+        "previous": [
+          "c27008902befb79da04d866bd20a82c856cc22a85fa5fb200facc23d8326b6a4",
+          "e0c01a6e55235e7c0df03b660d2b9faeb87bb6e02e1ebf2988531a6cd0829a14"
+        ]
+      },
+      {
+        "title": "Java基础语法",
+        "file": "java/02.md",
+        "previous": [
+          "0e9410bac1093beb1fb9629d59b6d0a164c908f3befd76b16897d6907dd6a53f",
+          "49f6436acb9702014c32923a5b88818f745e8b805f2b28dba59921439f3c45f2"
+        ]
+      },
+      {
+        "title": "面向对象编程",
+        "file": "java/03.md",
+        "previous": [
+          "17a36492f0170eead80b620e70f1c797c3b4ad2811a841ca1b68ae144bc2da43",
+          "4b859e0b9037017c767cab3327818fbda9dec41dc61691082a5eeb13b1b8416a"
+        ]
+      },
+      {
+        "title": "Java核心API",
+        "file": "java/04.md",
+        "previous": [
+          "aa5c209c5c6068ac07f6aa02d00b233266e7e23706d5c5f4c4576dca3d7bef12",
+          "cdea3852bb7299094cf919d1fc4daa31ceb9742734f6d3bf202360c89aaf04ca"
+        ]
+      },
+      {
+        "title": "项目实战",
+        "file": "java/05.md",
+        "previous": [
+          "6aff74f805ff826bcd4d22987cd29aa3c88e4462ce8023015b19e1260b4d4ae8"
+        ]
+      }
+    ]
+  },
+  {
+    "courseId": 2,
+    "title": "前端开发实战",
+    "chapters": [
+      {
+        "title": "HTML基础",
+        "file": "frontend/01.md",
+        "previous": [
+          "1a49b577df6c67cb51e1e06f5474282eee59b8296195add7977653e4bc28e264",
+          "1cad9d46d2d1fc50f984cbf8a2c92819d2b6ca696fb54d6d7b21992fd3c62a6a"
+        ]
+      },
+      {
+        "title": "CSS样式设计",
+        "file": "frontend/02.md",
+        "previous": [
+          "7c413e2cbf01c907f8d2b75bb5f69124d054bd17ea6f64efedfa8b391d997a7f",
+          "8c2674525aa62b0f526e3c0879327dbb0eac98b0e20aba4b7ccbb138f13eab10"
+        ]
+      },
+      {
+        "title": "JavaScript编程",
+        "file": "frontend/03.md",
+        "previous": [
+          "6692006de83829458c2bf6ed3cd90c77be62bca14d9b6c67aa42dd19faebd8d2",
+          "ef3f041a246f204812ad044c228b29006c7a8cfcde665238b3da1ed146be1d2e"
+        ]
+      },
+      {
+        "title": "项目实战",
+        "file": "frontend/04.md",
+        "previous": [
+          "23d4eae6943c26772ab9dc2a005564b4b0ff93aeae7e03420fa899cea4d9269b"
+        ]
+      }
+    ]
+  },
+  {
+    "courseId": 4,
+    "title": "Spring Boot 企业级开发",
+    "chapters": [
+      {
+        "title": "Spring Boot入门",
+        "file": "spring/01.md",
+        "previous": [
+          "fd92fd2ccf32df8f64bba27fa88c9e0aa3026677664c9ae1b7308d3cb89a15b3"
+        ]
+      },
+      {
+        "title": "Web开发",
+        "file": "spring/02.md",
+        "previous": [
+          "e8debb2cdca0233260f7483f8c49d3a26fe5174b6493927b7aa19cf977c8e7a2"
+        ]
+      },
+      {
+        "title": "数据访问",
+        "file": "spring/03.md",
+        "previous": [
+          "04d7bcce7be2ad46c1551a70c9805bd23bbb5064000e4b4d795cdbee05efb5be"
+        ]
+      },
+      {
+        "title": "安全与认证",
+        "file": "spring/04.md",
+        "previous": [
+          "e822dd22768ded89c541c198852e3204946cf917be1854a56d9e1617e972037f"
+        ]
+      },
+      {
+        "title": "微服务实践",
+        "file": "spring/05.md",
+        "previous": [
+          "a3b9ddce8e9109806800d0d180ea9650e41f81a506111e670bcc02a834773e27"
+        ]
+      }
+    ]
+  },
+  {
+    "courseId": 5,
+    "title": "Vue.js 全栈开发",
+    "chapters": [
+      {
+        "title": "Vue 3基础",
+        "file": "vue/01.md",
+        "previous": [
+          "a2d8e4a6c4b3aca42c3e42d063a81b4bffee6d5e52405567a2ebb7b51ba3e228"
+        ]
+      },
+      {
+        "title": "Vue生态工具",
+        "file": "vue/02.md",
+        "previous": [
+          "9f437410776ffac41bc4276edc7f9bbd562097785b35c969261cd1a0c9ef64d2"
+        ]
+      },
+      {
+        "title": "Node.js后端开发",
+        "file": "vue/03.md",
+        "previous": [
+          "0fdde92e3c96486495c3f2ed56e4e0540f67caa994081733dd5bf42e58522c05"
+        ]
+      },
+      {
+        "title": "前后端联调",
+        "file": "vue/04.md",
+        "previous": [
+          "bdcb7244e92f24002f58e89cdc8b31b9055257b640658d06b3e69dd2b1a07745"
+        ]
+      },
+      {
+        "title": "项目实战",
+        "file": "vue/05.md",
+        "previous": [
+          "bbdadc34543ba300d1a6dc45752569ea2f0e6c263b33725d39ad513a126b1b7a"
+        ]
+      }
+    ]
+  },
+  {
+    "courseId": 11,
+    "title": "MySQL 数据库设计",
+    "chapters": [
+      {
+        "title": "数据库基础",
+        "file": "mysql/01.md",
+        "previous": [
+          "f91da6cf1f04bf6b57c7defb2de778ec964ad7670179d2258a704dfca22e7740"
+        ]
+      },
+      {
+        "title": "SQL语句",
+        "file": "mysql/02.md",
+        "previous": [
+          "21b054cce94a8c1461315509010bd852da3b50f321eeecc95f70faa996feb29d"
+        ]
+      },
+      {
+        "title": "索引与优化",
+        "file": "mysql/03.md",
+        "previous": [
+          "1e16f818d86f5186e3d0fc2f59a66a7f75542a553abc35fe13b0ddafa69d310f"
+        ]
+      },
+      {
+        "title": "高级特性",
+        "file": "mysql/04.md",
+        "previous": [
+          "a98254ce97d1d84c3258f831a8dd195af181216507398826030ece8b04a2f9c5"
+        ]
+      },
+      {
+        "title": "实战项目",
+        "file": "mysql/05.md",
+        "previous": [
+          "cc99ef9424e8243223f820163a70fd68f520ecf97412dbc8d560a7ab6c8c89fc"
+        ]
+      }
+    ]
+  }
+]
