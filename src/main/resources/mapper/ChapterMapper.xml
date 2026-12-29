@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nchu.learningplatform.mapper.ChapterMapper">
+    <select id="pendingOutlines" resultType="Course">
+        SELECT c.id, c.title, c.course_outline FROM course c
+        LEFT JOIN chapter_import i ON i.course_id = c.id
+        WHERE i.course_id IS NULL AND c.course_outline IS NOT NULL AND c.course_outline != ''
+    </select>
+    <insert id="markImported">
+        INSERT IGNORE INTO chapter_import (course_id) VALUES (#{courseId})
+    </insert>
+    <select id="lockCourse" resultType="long">
+        SELECT id FROM course WHERE id = #{courseId} FOR UPDATE
+    </select>
+    <select id="list" resultType="CourseChapter">
+        SELECT * FROM course_chapter WHERE course_id = #{courseId} ORDER BY sort_order, id
+    </select>
+    <select id="outline" resultType="com.nchu.learningplatform.dto.ChapterSummary">
+        SELECT id, title FROM course_chapter WHERE course_id = #{courseId} AND published = TRUE ORDER BY sort_order, id
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO course_chapter (course_id, title, content, video_url, material_url, sort_order, published)
+        VALUES (#{courseId}, #{title}, #{content}, #{videoUrl}, #{materialUrl}, #{sortOrder}, #{published})
+    </insert>
+    <update id="update">
+        UPDATE course_chapter SET title = #{title}, content = #{content}, video_url = #{videoUrl},
+            material_url = #{materialUrl}, published = #{published}
+        WHERE id = #{id} AND course_id = #{courseId}
+    </update>
+    <update id="move">
+        UPDATE course_chapter SET sort_order = #{position} WHERE id = #{id}
+    </update>
+    <delete id="delete">
+        DELETE FROM course_chapter WHERE id = #{id}
+    </delete>
+
+    <select id="enrolled" resultType="boolean">
+        SELECT EXISTS(SELECT 1 FROM user_course WHERE user_id = #{userId} AND course_id = #{courseId})
+    </select>
+    <select id="lessons" resultType="com.nchu.learningplatform.dto.LessonView">
+        SELECT c.*, p.completed, p.video_seconds, p.read_percent, p.study_seconds, p.last_studied_at
+        FROM course_chapter c
+        JOIN user_course uc ON uc.course_id = c.course_id AND uc.user_id = #{userId}
+        LEFT JOIN chapter_progress p ON p.chapter_id = c.id AND p.user_id = uc.user_id
+        WHERE c.course_id = #{courseId} AND c.published = TRUE
+        ORDER BY c.sort_order, c.id
+    </select>
+
+    <!-- 保存时再次验证选课关系及发布状态，防止旧页面写入已下架的章节。 -->
+    <sql id="accessible">
+        FROM course_chapter c JOIN user_course uc ON uc.course_id = c.course_id
+        WHERE uc.user_id = #{userId} AND c.course_id = #{courseId} AND c.id = #{id} AND c.published = TRUE
+    </sql>
+    <select id="available" resultType="boolean">
+        SELECT EXISTS(SELECT 1 <include refid="accessible"/>)
+    </select>
+    <insert id="saveProgress">
+        INSERT INTO chapter_progress (user_id, chapter_id, video_seconds, read_percent, study_seconds, completed, last_studied_at)
+        SELECT #{userId}, #{id}, #{point.videoSeconds}, #{point.readPercent}, #{point.elapsedSeconds},
+               COALESCE(#{point.completed,jdbcType=BOOLEAN}, FALSE), NOW(3)
+        <include refid="accessible"/>
+        ON DUPLICATE KEY UPDATE
+            video_seconds = #{point.videoSeconds}, read_percent = #{point.readPercent},
+            study_seconds = chapter_progress.study_seconds + #{point.elapsedSeconds},
+            <if test="point.completed != null">completed = #{point.completed},</if>
+            last_studied_at = NOW(3)
+    </insert>
+</mapper>

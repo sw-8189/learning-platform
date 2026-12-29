@@ -1,5 +1,6 @@
 package com.nchu.learningplatform.service.impl;
 
+import com.nchu.learningplatform.dto.EnrolledCourse;
 import com.nchu.learningplatform.dto.PageResult;
 import com.nchu.learningplatform.entity.Course;
 import com.nchu.learningplatform.entity.User;
@@ -267,7 +268,7 @@ public class CourseServiceImpl implements CourseService {
     }
 
     @Override
-    public List<Course> getEnrolledCourses(Long userId) {
+    public List<EnrolledCourse> getEnrolledCourses(Long userId) {
         return courseMapper.findEnrolled(userId);
     }
 }

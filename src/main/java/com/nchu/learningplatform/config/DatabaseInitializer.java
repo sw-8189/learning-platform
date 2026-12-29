@@ -11,6 +11,7 @@ import org.springframework.jdbc.datasource.init.ScriptUtils;
 import org.springframework.stereotype.Component;
 
 @Component
+@org.springframework.core.annotation.Order(0)
 public class DatabaseInitializer implements CommandLineRunner {
 
     @Value("${spring.datasource.url}")

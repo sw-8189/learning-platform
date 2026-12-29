@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>章节管理 - 智慧学习平台</title>
+        <link rel="stylesheet" href="/css/chapters.css" />
+        <script defer src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+        <script defer src="/js/chapter-api.js"></script>
+        <script defer src="/js/chapters.js"></script>
+    </head>
+    <body>
+        <div id="course-workspace" v-cloak>
+            <header class="topbar">
+                <div class="topbar-inner">
+                    <a class="back-link" :href="backUrl"
+                        ><svg aria-hidden="true"><use href="/image/icons/learning.svg#arrow-left" /></svg>课程管理</a
+                    >
+                    <span class="page-kind">章节管理</span>
+                    <span class="brand"
+                        ><svg aria-hidden="true"><use href="/image/icons/learning.svg#book-open" /></svg
+                        >智慧学习平台</span
+                    >
+                </div>
+            </header>
+            <main>
+                <div class="load-state" v-if="loading">正在加载课程…</div>
+                <div class="load-state" v-else-if="loadError" role="alert">
+                    <p>{{ loadError }}</p>
+                    <a v-if="loginRequired" href="/login.html">重新登录</a>
+                    <button v-else class="secondary" @click="load">重试</button>
+                </div>
+                <template v-else>
+                    <div class="course-intro">
+                        <img v-if="course.coverUrl" :src="course.coverUrl" alt="" />
+                        <div class="intro-text">
+                            <h1>{{ course.title }}</h1>
+                            <p>
+                                {{ chapters.length }} 章 · {{ publishedCount }} 章已发布 · {{ chapters.length -
+                                publishedCount }} 章草稿
+                            </p>
+                        </div>
+                        <button class="primary" @click="create" :disabled="busy">
+                            <svg aria-hidden="true"><use href="/image/icons/learning.svg#plus" /></svg>新增章节
+                        </button>
+                    </div>
+                    <div class="workspace">
+                        <aside class="outline">
+                            <h2>课程目录</h2>
+                            <ol>
+                                <li
+                                    v-for="(chapter,i) in chapters"
+                                    :key="chapter.id"
+                                    :class="{selected:chapter.id===form.id}"
+                                >
+                                    <button class="chapter-link" @click="select(chapter)" :disabled="busy">
+                                        <span class="number">{{ i+1 }}</span>
+                                        <span class="chapter-meta"
+                                            ><strong>{{ chapter.title }}</strong>
+                                            <small :class="{published:chapter.published}"
+                                                >{{ chapter.published ? '已发布' : '草稿' }}</small
+                                            >
+                                        </span>
+                                    </button>
+                                    <div class="order-controls">
+                                        <button
+                                            type="button"
+                                            title="上移章节"
+                                            aria-label="上移章节"
+                                            :disabled="busy || i===0"
+                                            @click="move(chapter,i)"
+                                        >
+                                            <svg aria-hidden="true">
+                                                <use href="/image/icons/learning.svg#arrow-up" />
+                                            </svg>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            title="下移章节"
+                                            aria-label="下移章节"
+                                            :disabled="busy || i===chapters.length-1"
+                                            @click="move(chapter,i+2)"
+                                        >
+                                            <svg aria-hidden="true">
+                                                <use href="/image/icons/learning.svg#arrow-down" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </li>
+                            </ol>
+                            <p class="muted" v-if="!chapters.length">还没有章节</p>
+                        </aside>
+                        <section class="editor">
+                            <div class="section-head">
+                                <h2>{{ form.id ? '编辑章节' : '新增章节' }}</h2>
+                                <div class="segments">
+                                    <button @click="preview=false" :aria-pressed="!preview">编辑</button>
+                                    <button @click="preview=true" :aria-pressed="preview">预览</button>
+                                </div>
+                            </div>
+                            <form @submit.prevent="save">
+                                <fieldset v-if="!preview" :disabled="busy">
+                                    <label
+                                        >章节标题<input
+                                            type="text"
+                                            v-model="form.title"
+                                            maxlength="120"
+                                            placeholder="例如：Java 基础语法"
+                                            required
+                                    /></label>
+                                    <label
+                                        >章节讲义<textarea
+                                            rows="11"
+                                            v-model="form.content"
+                                            maxlength="50000"
+                                            placeholder="章节内容、知识点与练习"
+                                        ></textarea>
+                                    </label>
+                                    <label
+                                        >视频地址 <span class="hint">选填 · 直链</span
+                                        ><input
+                                            type="url"
+                                            v-model="form.videoUrl"
+                                            maxlength="2048"
+                                            placeholder="https://example.com/lesson.mp4"
+                                    /></label>
+                                    <label
+                                        >课件地址 <span class="hint">选填</span
+                                        ><input
+                                            type="url"
+                                            v-model="form.materialUrl"
+                                            maxlength="2048"
+                                            placeholder="https://example.com/notes.pdf"
+                                    /></label>
+                                </fieldset>
+                                <article v-else class="preview">
+                                    <h2>{{ form.title || '未命名章节' }}</h2>
+                                    <video
+                                        controls
+                                        playsinline
+                                        preload="metadata"
+                                        v-if="validLink(form.videoUrl)"
+                                        :src="form.videoUrl"
+                                    ></video>
+                                    <lesson-notes v-if="form.content" :content="form.content"></lesson-notes>
+                                    <a
+                                        class="material"
+                                        v-if="validLink(form.materialUrl)"
+                                        :href="form.materialUrl"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        >查看课件</a
+                                    >
+                                </article>
+                                <label class="publish"
+                                    ><input
+                                        type="checkbox"
+                                        v-model="form.published"
+                                        :disabled="busy"
+                                    />发布给已选课学员</label
+                                >
+                                <p v-if="notice" :class="{problem:failed}" role="status">{{ notice }}</p>
+                                <div class="editor-actions">
+                                    <button
+                                        v-if="form.id"
+                                        type="button"
+                                        class="delete"
+                                        @click="remove"
+                                        :disabled="busy"
+                                    >
+                                        <svg aria-hidden="true"><use href="/image/icons/learning.svg#trash-2" /></svg
+                                        >删除章节
+                                    </button>
+                                    <button type="submit" class="primary" :disabled="busy">
+                                        <svg aria-hidden="true"><use href="/image/icons/learning.svg#save" /></svg>{{
+                                        saveLabel }}
+                                    </button>
+                                </div>
+                            </form>
+                        </section>
+                    </div>
+                </template>
+            </main>
+        </div>
+    </body>
+</html>

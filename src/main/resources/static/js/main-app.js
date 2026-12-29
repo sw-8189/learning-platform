@@ -18,6 +18,7 @@ new Vue({
             editUser: {},
             avatarFile: null, // 保存选中文件
             userCourses: [],
+            chapterList: [],
             courses: [],
             courseTotal: 0,
             courseTab: 'recommended', // 'recommended' 或 'all'
@@ -185,6 +186,14 @@ new Vue({
     },
 
     computed: {
+        lastStudyTime() {
+            const recent = this.userCourses.find((course) => course.lastStudiedAt);
+            return recent ? this.formatDate(recent.lastStudiedAt) : '暂无';
+        },
+        totalStudyTime() {
+            const seconds = this.userCourses.reduce((sum, course) => sum + course.studySeconds, 0);
+            return '累计学习 ' + this.studyTime(seconds);
+        },
         parsedLearningPreference() {
             const v = this.user.learningPreference;
             if (!v || v === '') return '-';
@@ -221,6 +230,36 @@ new Vue({
     },
 
     methods: {
+        refreshLearning() {
+            this.getUserCourses();
+            this.loadLearningStatistics();
+        },
+        studyTime(seconds) {
+            if (seconds < 60) return seconds + ' 秒';
+            const minutes = Math.floor(seconds / 60);
+            return minutes < 60 ? minutes + ' 分钟' : Math.floor(minutes / 60) + ' 小时 ' + (minutes % 60) + ' 分钟';
+        },
+        progressPercent(course) {
+            return Math.floor((course.completedCount * 100) / course.chapterCount);
+        },
+        progressLabel(course) {
+            return course.chapterCount
+                ? '已完成 ' + course.completedCount + ' / ' + course.chapterCount + ' 章'
+                : '暂无已发布章节';
+        },
+        enrollment(id) {
+            return this.userCourses.find((course) => course.id === id);
+        },
+        studyLabel(course) {
+            if (!course?.lastStudiedAt) return '开始学习';
+            return course.completedCount === course.chapterCount ? '复习课程' : '继续学习';
+        },
+        studyUrl(courseId, chapterId) {
+            return '/classroom.html?course=' + courseId + (chapterId ? '&chapter=' + chapterId : '');
+        },
+        chapterUrl(courseId) {
+            return '/chapters.html?course=' + courseId;
+        },
         formatPrice(value) {
             return Number(value).toFixed(2);
         },
@@ -466,8 +505,11 @@ new Vue({
                     this.activeTab = 'admin';
                     this.activeSubTab = 'admin-users';
                     this.adminExpanded = true;
+                    if (location.hash === '#admin-courses') this.switchSubTab('admin-courses');
                     return;
                 }
+
+                if (location.hash === '#my-courses') this.switchSubTab('profile-course');
 
                 // 保证 editUser 的学习偏好与课程兴趣以数组形式绑定到复选框（若为字符串则切分）
                 this.editUser = {
@@ -840,9 +882,11 @@ new Vue({
             this.activeTab = 'course-detail';
 
             try {
-                const response = await axios.get(`/api/courses/${courseId}`, {
-                    headers: { Authorization: this.token },
-                });
+                const [response, outline] = await Promise.all([
+                    axios.get(`/api/courses/${courseId}`, { headers: { Authorization: this.token } }),
+                    axios.get(`/api/courses/${courseId}/outline`),
+                ]);
+                this.chapterList = outline.data;
                 if (response.data) {
                     this.courseDetail = response.data;
                 } else {
@@ -1397,34 +1441,6 @@ new Vue({
             if (hours < 24) return hours + ' 小时前';
             if (days < 7) return days + ' 天前';
             return time.toLocaleDateString('zh-CN');
-        },
-        // 解析课程大纲
-        parseCourseOutline(outlineString) {
-            if (!outlineString) return [];
-            try {
-                const outline = JSON.parse(outlineString);
-                if (!Array.isArray(outline)) return [];
-                return outline.map((chapter, index) => ({
-                    ...chapter,
-                    title: this.translateText(chapter.title, `第 ${index + 1} 章`),
-                    lessons: Array.isArray(chapter.lessons)
-                        ? chapter.lessons.map((lesson, lessonIndex) => ({
-                              ...lesson,
-                              title: this.translateText(lesson.title, `第 ${lessonIndex + 1} 节`),
-                              duration: this.formatDuration(lesson.duration),
-                          }))
-                        : [],
-                }));
-            } catch (e) {
-                // 如果不是JSON格式，尝试解析为简单格式
-                return outlineString
-                    .split('\n')
-                    .filter((line) => line.trim())
-                    .map((line) => ({
-                        title: this.translateText(line.trim(), '课程模块'),
-                        lessons: [],
-                    }));
-            }
         },
         // 解析课程图片（兼容字符串数组和对象数组）
         parseCourseImages(imagesString) {
@@ -3025,6 +3041,12 @@ new Vue({
         // 加载用户课程列表（用于判断是否已加入）
         this.getUserCourses();
         this.loadCheckInSummary();
+        // 从浏览器的往返缓存恢复页面时，刷新刚刚保存的学习进度。
+        const restore = (event) => {
+            if (event.persisted) this.refreshLearning();
+        };
+        window.addEventListener('pageshow', restore);
+        this.$once('hook:beforeDestroy', () => window.removeEventListener('pageshow', restore));
         // 启动消息轮询
         this.startMessagePolling();
 

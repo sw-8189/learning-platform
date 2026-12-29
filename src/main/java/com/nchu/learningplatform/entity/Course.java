@@ -1,5 +1,6 @@
 package com.nchu.learningplatform.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 
 @Data
@@ -33,7 +34,8 @@ public class Course {
     /** 讲师介绍 */
     private String teacherIntro;
 
-    /** 课程大纲，JSON格式存储 */
+    /** 仅用于旧数据迁移，公开目录由已发布章节生成。 */
+    @JsonIgnore
     private String courseOutline;
 
     /** 课程图片，JSON格式存储多个图片URL */

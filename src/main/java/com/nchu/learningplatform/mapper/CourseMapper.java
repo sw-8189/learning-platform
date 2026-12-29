@@ -1,5 +1,6 @@
 package com.nchu.learningplatform.mapper;
 
+import com.nchu.learningplatform.dto.EnrolledCourse;
 import com.nchu.learningplatform.entity.Course;
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
@@ -45,5 +46,5 @@ public interface CourseMapper {
 
     // 管理员功能：统计所有课程总数
     long countAll(@Param("keyword") String keyword);
-    List<Course> findEnrolled(@Param("userId") Long userId);
+    List<EnrolledCourse> findEnrolled(@Param("userId") Long userId);
 }

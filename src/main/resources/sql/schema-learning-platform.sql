@@ -60,6 +60,40 @@ CREATE TABLE IF NOT EXISTS user_course (
                              KEY idx_course_id (course_id)
 );
 
+
+CREATE TABLE IF NOT EXISTS course_chapter (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    course_id BIGINT NOT NULL,
+    title VARCHAR(120) NOT NULL,
+    content MEDIUMTEXT NOT NULL,
+    video_url VARCHAR(2048),
+    material_url VARCHAR(2048),
+    sort_order INT NOT NULL,
+    published BOOLEAN NOT NULL DEFAULT FALSE,
+    INDEX idx_chapter_order (course_id, sort_order, id),
+    CONSTRAINT fk_chapter_course FOREIGN KEY (course_id) REFERENCES course(id) ON DELETE CASCADE
+);
+
+-- A separate marker keeps deliberately emptied courses empty on restart.
+CREATE TABLE IF NOT EXISTS chapter_import (
+    course_id BIGINT PRIMARY KEY,
+    CONSTRAINT fk_import_course FOREIGN KEY (course_id) REFERENCES course(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS chapter_progress (
+    user_id BIGINT NOT NULL,
+    chapter_id BIGINT NOT NULL,
+    completed BOOLEAN NOT NULL DEFAULT FALSE,
+    video_seconds INT NOT NULL DEFAULT 0,
+    read_percent INT NOT NULL DEFAULT 0,
+    study_seconds BIGINT NOT NULL DEFAULT 0,
+    last_studied_at DATETIME(3) NOT NULL,
+    PRIMARY KEY (user_id, chapter_id),
+    INDEX idx_recent_study (user_id, last_studied_at),
+    CONSTRAINT fk_progress_user FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE,
+    CONSTRAINT fk_progress_chapter FOREIGN KEY (chapter_id) REFERENCES course_chapter(id) ON DELETE CASCADE
+);
+
 -- Daily learning check-in table
 CREATE TABLE IF NOT EXISTS study_check_in (
                                 id BIGINT PRIMARY KEY AUTO_INCREMENT,

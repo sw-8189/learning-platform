@@ -55,9 +55,13 @@ new Vue({
     },
     mounted() {
         this.checkAdminPermission();
-        this.loadUsers();
+        if (location.hash === '#courses') this.switchTab('courses');
+        else this.loadUsers();
     },
     methods: {
+        chapterUrl(id) {
+            return '/chapters.html?course=' + id + '&from=admin';
+        },
         goToUserPage(page) {
             this.userPage = page;
             this.loadUsers();

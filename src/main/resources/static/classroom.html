@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>在线学习 - 智慧学习平台</title>
+        <link rel="stylesheet" href="/css/chapters.css" />
+        <script defer src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+        <script defer src="/js/chapter-api.js"></script>
+        <script defer src="/js/classroom.js"></script>
+    </head>
+    <body>
+        <div id="course-workspace" v-cloak>
+            <header class="topbar">
+                <div class="topbar-inner">
+                    <a class="back-link" :href="backUrl" @click="leave"
+                        ><svg aria-hidden="true"><use href="/image/icons/learning.svg#arrow-left" /></svg>我的课程</a
+                    >
+                    <span class="page-kind">在线学习</span>
+                    <span class="brand"
+                        ><svg aria-hidden="true"><use href="/image/icons/learning.svg#book-open" /></svg
+                        >智慧学习平台</span
+                    >
+                </div>
+            </header>
+            <main>
+                <div class="load-state" v-if="loading">正在加载课程…</div>
+                <div class="load-state" v-else-if="loadError" role="alert">
+                    <p>{{ loadError }}</p>
+                    <a v-if="loginRequired" href="/login.html">重新登录</a>
+                    <button v-else class="secondary" @click="load">重试</button>
+                </div>
+                <template v-else>
+                    <div class="course-intro">
+                        <img v-if="course.coverUrl" :src="course.coverUrl" alt="" />
+                        <div class="intro-text">
+                            <h1>{{ course.title }}</h1>
+                            <p>
+                                {{ course.teacher }}<span v-if="course.teacher"> · </span>{{ course.category }} · {{
+                                course.level }}
+                            </p>
+                        </div>
+                        <div v-if="chapters.length" class="completion">
+                            <div>
+                                已完成 {{ completedCount }} / {{ chapters.length }} 章<strong>{{ percent }}%</strong>
+                            </div>
+                            <progress
+                                :max="chapters.length"
+                                :value="completedCount"
+                                aria-label="课程完成进度"
+                            ></progress>
+                        </div>
+                    </div>
+                    <div v-if="!chapters.length" class="load-state">课程暂时没有已发布的章节。</div>
+                    <div v-else class="workspace">
+                        <aside class="outline">
+                            <button class="outline-toggle" @click="expanded=!expanded" :aria-expanded="expanded">
+                                <svg aria-hidden="true"><use href="/image/icons/learning.svg#list" /></svg>课程目录
+                                <span>{{ expanded ? '收起' : '展开' }}</span>
+                            </button>
+                            <h2>课程目录</h2>
+                            <ol :class="{expanded}">
+                                <li v-for="(chapter,i) in chapters" :key="chapter.id" :class="{selected:index===i}">
+                                    <button
+                                        class="chapter-link"
+                                        :disabled="switching"
+                                        @click="choose(i)"
+                                        :aria-current="index===i"
+                                    >
+                                        <span class="number">{{ i+1 }}</span>
+                                        <span class="chapter-meta">
+                                            <strong>{{ chapter.title }}</strong>
+                                            <small :class="{published:chapter.completed}"
+                                                >{{ chapterState(chapter) }}</small
+                                            >
+                                        </span>
+                                        <svg v-if="chapter.completed" class="completed" aria-label="已完成">
+                                            <use href="/image/icons/learning.svg#circle-check" />
+                                        </svg>
+                                        <svg v-else-if="index===i" class="current" aria-hidden="true">
+                                            <use href="/image/icons/learning.svg#book-open" />
+                                        </svg>
+                                    </button>
+                                </li>
+                            </ol>
+                        </aside>
+                        <section class="reader">
+                            <div class="reader-meta">
+                                <span>第 {{ index+1 }} 章</span>
+                                <span class="elapsed"
+                                    ><svg aria-hidden="true"><use href="/image/icons/learning.svg#clock" /></svg>本章 {{
+                                    timeLabel }}</span
+                                >
+                                <small v-if="!saveError">{{ saving ? '保存中…' : '进度已保存' }}</small>
+                            </div>
+                            <div v-if="saveError" role="alert" class="problem">
+                                {{ saveError }} <button @click="retry" :disabled="saving">重新保存</button>
+                            </div>
+                            <article :key="lesson.id">
+                                <h2>{{ lesson.title }}</h2>
+                                <video
+                                    v-if="lesson.videoUrl"
+                                    ref="video"
+                                    :src="lesson.videoUrl"
+                                    controls
+                                    playsinline
+                                    preload="metadata"
+                                    @loadedmetadata="restoreVideo"
+                                    @play="activity"
+                                    @pause="flush"
+                                    @seeked="seeked"
+                                    @ended="flush"
+                                    @error="videoFailed=true"
+                                ></video>
+                                <p v-if="videoFailed" class="problem">此视频暂时无法播放，请联系课程管理员。</p>
+                                <a
+                                    v-if="lesson.materialUrl"
+                                    class="material"
+                                    :href="lesson.materialUrl"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    <svg aria-hidden="true"><use href="/image/icons/learning.svg#file-text" /></svg
+                                    >查看本章课件
+                                    <svg aria-hidden="true"><use href="/image/icons/learning.svg#external-link" /></svg>
+                                </a>
+                                <lesson-notes v-if="lesson.content" :content="lesson.content"></lesson-notes>
+                            </article>
+                            <p v-if="completedCount===chapters.length && !saveError" class="finished" role="status">
+                                已完成全部章节，可随时返回复习。
+                            </p>
+                            <footer class="lesson-actions">
+                                <button class="secondary" @click="choose(index-1)" :disabled="index===0 || switching">
+                                    <svg aria-hidden="true"><use href="/image/icons/learning.svg#chevron-left" /></svg
+                                    >上一章
+                                </button>
+                                <button
+                                    :class="lesson.completed ? 'secondary done' : 'primary'"
+                                    @click="toggleComplete"
+                                    :disabled="switching || saving"
+                                >
+                                    <svg v-if="lesson.completed" aria-hidden="true">
+                                        <use href="/image/icons/learning.svg#rotate-ccw" />
+                                    </svg>
+                                    <svg v-else aria-hidden="true"><use href="/image/icons/learning.svg#check" /></svg>
+                                    {{ lesson.completed ? '撤销完成' : '标记完成' }}
+                                </button>
+                                <button
+                                    v-if="index < chapters.length-1"
+                                    class="secondary"
+                                    @click="choose(index+1)"
+                                    :disabled="switching"
+                                >
+                                    下一章<svg aria-hidden="true">
+                                        <use href="/image/icons/learning.svg#chevron-right" />
+                                    </svg>
+                                </button>
+                                <a v-else class="secondary" :href="backUrl" @click="leave">返回课程</a>
+                            </footer>
+                        </section>
+                    </div>
+                </template>
+            </main>
+        </div>
+    </body>
+</html>

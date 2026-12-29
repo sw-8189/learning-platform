@@ -228,10 +228,20 @@
         </where>
     </select>
 
-    <select id="findEnrolled" resultMap="CourseResultMap">
-        SELECT c.* FROM course c
-        JOIN user_course uc ON uc.course_id = c.id
+    <select id="findEnrolled" resultType="com.nchu.learningplatform.dto.EnrolledCourse">
+        SELECT c.*, COALESCE(progress.chapter_count, 0) AS chapter_count,
+            COALESCE(progress.completed_count, 0) AS completed_count,
+            COALESCE(progress.study_seconds, 0) AS study_seconds, progress.last_studied_at
+        FROM course c JOIN user_course uc ON uc.course_id = c.id
+        LEFT JOIN (
+            SELECT ch.course_id, COUNT(*) AS chapter_count, SUM(p.completed) AS completed_count,
+                SUM(p.study_seconds) AS study_seconds, MAX(p.last_studied_at) AS last_studied_at
+            FROM course_chapter ch
+            LEFT JOIN chapter_progress p ON p.chapter_id = ch.id AND p.user_id = #{userId}
+            WHERE ch.published = TRUE
+            GROUP BY ch.course_id
+        ) progress ON progress.course_id = c.id
         WHERE uc.user_id = #{userId}
-        ORDER BY uc.id
+        ORDER BY progress.last_studied_at DESC, uc.id
     </select>
 </mapper>

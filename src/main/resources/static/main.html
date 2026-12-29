@@ -794,7 +794,7 @@
                             <button
                                 type="button"
                                 class="ghost-btn refresh-learning-btn"
-                                @click.stop="loadLearningStatistics"
+                                @click.stop="refreshLearning"
                                 :disabled="learningStatsLoading"
                             >
                                 {{ learningStatsLoading ? '刷新中…' : '刷新数据' }}
@@ -814,8 +814,8 @@
                             </div>
                             <div class="learning-metric-card secondary">
                                 <span class="metric-label">最近学习时间</span>
-                                <span class="metric-value small">{{ learningStats.latestJoinTime || '暂无' }}</span>
-                                <span class="metric-tip">保持学习节奏</span>
+                                <span class="metric-value small">{{ lastStudyTime }}</span>
+                                <span class="metric-tip">{{ totalStudyTime }}</span>
                             </div>
                         </div>
 
@@ -879,10 +879,27 @@
                                 >
                                 <span class="meta-item">讲师：{{ translateText(course.teacher, '讲师') }}</span>
                             </div>
-                            <div class="course-actions course-action-row" @click.stop>
-                                <button @click="quitCourse(course.id)" class="btn btn-secondary course-action">
-                                    退出课程
-                                </button>
+                            <div class="study-summary">
+                                <div>
+                                    <span>{{ progressLabel(course) }}</span
+                                    ><strong v-if="course.chapterCount">{{ progressPercent(course) }}%</strong>
+                                </div>
+                                <progress
+                                    v-if="course.chapterCount"
+                                    :value="course.completedCount"
+                                    :max="course.chapterCount"
+                                    aria-label="课程完成进度"
+                                ></progress>
+                                <small v-if="course.lastStudiedAt"
+                                    >上次学习 {{ formatDate(course.lastStudiedAt) }} · {{ studyTime(course.studySeconds)
+                                    }}</small
+                                >
+                            </div>
+                            <div class="study-actions" @click.stop>
+                                <a v-if="course.chapterCount" class="study-link" :href="studyUrl(course.id)">
+                                    {{ studyLabel(course) }}
+                                </a>
+                                <button @click="quitCourse(course.id)" class="leave-course">退出课程</button>
                             </div>
                         </div>
                     </div>
@@ -2124,6 +2141,9 @@
                                             >
                                         </div>
                                         <div class="course-card-actions">
+                                            <a @click.stop class="manage-chapters" :href="chapterUrl(course.id)"
+                                                >章节管理</a
+                                            >
                                             <button
                                                 @click.stop="openAdminCourseEditor(course)"
                                                 class="primary-btn small"
@@ -2907,7 +2927,13 @@
                                     >
                                         {{ courseDetail.price > 0 ? '支付宝沙箱支付' : '免费加入' }}
                                     </button>
-                                    <button v-else disabled class="join-course-btn joined">已加入</button>
+                                    <a
+                                        v-else-if="chapterList.length"
+                                        class="join-course-btn study-link"
+                                        :href="studyUrl(courseDetail.id)"
+                                        >{{ studyLabel(enrollment(courseDetail.id)) }}</a
+                                    >
+                                    <button v-else disabled class="join-course-btn joined">暂无已发布章节</button>
                                 </div>
                             </div>
                         </div>
@@ -2957,33 +2983,20 @@
                         </div>
 
                         <!-- Course Outline -->
-                        <div class="course-detail-section" v-if="courseDetail.courseOutline">
+                        <div class="course-detail-section">
                             <h2 class="section-title">课程大纲</h2>
-                            <div class="course-outline">
-                                <div
-                                    v-for="(chapter, index) in parseCourseOutline(courseDetail.courseOutline)"
-                                    :key="index"
-                                    class="outline-chapter"
-                                >
-                                    <div class="chapter-header">
-                                        <span class="chapter-number">{{ index + 1 }}</span>
-                                        <span class="chapter-title">{{ chapter.title }}</span>
-                                    </div>
-                                    <ul class="chapter-lessons" v-if="chapter.lessons">
-                                        <li
-                                            v-for="(lesson, lessonIndex) in chapter.lessons"
-                                            :key="lessonIndex"
-                                            class="lesson-item"
-                                        >
-                                            <span class="lesson-icon">▶</span>
-                                            <span class="lesson-title">{{ lesson.title }}</span>
-                                            <span class="lesson-duration" v-if="lesson.duration"
-                                                >{{ lesson.duration }}</span
-                                            >
-                                        </li>
-                                    </ul>
-                                </div>
-                            </div>
+                            <p v-if="!chapterList.length">暂无已发布章节</p>
+                            <ol class="study-outline" v-else>
+                                <li v-for="(chapter,index) in chapterList" :key="chapter.id">
+                                    <span>第 {{ index+1 }} 章</span>
+                                    <a
+                                        v-if="isCourseJoined(courseDetail.id)"
+                                        :href="studyUrl(courseDetail.id,chapter.id)"
+                                        >{{ chapter.title }}</a
+                                    >
+                                    <strong v-else>{{ chapter.title }}</strong>
+                                </li>
+                            </ol>
                         </div>
 
                         <!-- Instructor Introduction -->
