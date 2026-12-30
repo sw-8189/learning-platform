@@ -97,24 +97,45 @@
                                 {{ saveError }} <button @click="retry" :disabled="saving">重新保存</button>
                             </div>
                             <section v-if="searchEnabled" class="knowledge" aria-label="讲义检索">
+                                <div class="segments tutor-tabs">
+                                    <button v-for="mode in [true,false]" :key="String(mode)" :disabled="searching"
+                                        :aria-pressed="tutorMode===mode" @click="tutorMode=mode; allowCloud=false; closeMatches()">
+                                        {{ mode ? '课程助教' : '查找讲义' }}
+                                    </button>
+                                </div>
+                                <label v-if="tutorMode && cloud" class="cloud-choice">
+                                    <input type="checkbox" v-model="allowCloud" :disabled="searching" />
+                                    同意本次将问题和相关讲义片段发送给云端助教
+                                </label>
+                                <p class="tutor-note" v-else-if="tutorMode">云端未启用，仅检索本地讲义。</p>
                                 <form class="lookup" @submit.prevent="search">
                                     <input v-model.trim="question" type="search" required maxlength="300"
-                                        placeholder="搜索本课程讲义" aria-label="搜索本课程讲义" />
+                                        :placeholder="tutorMode ? '输入本课程的学习问题' : '搜索本课程讲义'" aria-label="课程问题或关键词" :disabled="searching" />
                                     <button class="primary" :disabled="searching || !question || switching">
-                                        {{ searching ? '检索中' : '查找讲义' }}
+                                        {{ searching ? '处理中' : tutorMode && allowCloud ? '提问' : '查找讲义' }}
                                     </button>
                                 </form>
                                 <div v-if="searched" class="matches" aria-live="polite">
                                     <div class="lookup-head">
-                                        <strong>讲义检索结果</strong>
+                                        <strong>{{ reply && reply.answer ? '助教回答' : '讲义检索结果' }}</strong>
                                         <button title="关闭检索结果" aria-label="关闭检索结果" @click="closeMatches">
                                             <svg aria-hidden="true"><use href="/image/icons/learning.svg#x" /></svg>
                                         </button>
                                     </div>
+                                    <template v-if="reply && reply.answer">
+                                        <p class="tutor-answer">{{ reply.answer }}</p>
+                                        <div class="tutor-vote">
+                                            <button v-for="value in [true,false]" :key="String(value)" :disabled="ratingBusy"
+                                                @click="rate(value)" :aria-pressed="rating===value">
+                                                {{ value ? '有帮助' : '没帮助' }}
+                                            </button>
+                                            <span v-if="rating!==null">已记录</span>
+                                        </div>
+                                    </template>
                                     <p v-if="searchNotice">{{ searchNotice }}</p>
-                                    <button class="hit" v-for="hit in hits" :key="hit.chunkId"
+                                    <button class="hit" v-for="(hit,n) in hits" :key="hit.chunkId"
                                         @click="locate(hit)" :disabled="switching || searching">
-                                        <strong>{{ hit.title }} · 第 {{ hit.ordinal }} 段</strong>
+                                        <strong>[{{ n+1 }}] {{ hit.title }} · 第 {{ hit.ordinal }} 段</strong>
                                         <span>{{ hit.text.replace(/^## /, '') }}</span>
                                         <svg aria-hidden="true"><use href="/image/icons/learning.svg#chevron-right" /></svg>
                                     </button>

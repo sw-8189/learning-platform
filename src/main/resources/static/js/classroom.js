@@ -9,6 +9,12 @@ new Vue({
             index: 0,
             searchEnabled: false,
             question: '',
+            tutorMode: true,
+            cloud: false,
+            allowCloud: false,
+            reply: null,
+            rating: null,
+            ratingBusy: false,
             searching: false,
             searched: false,
             searchNotice: '',
@@ -62,7 +68,7 @@ new Vue({
     methods: {
         onLoaded() {
             if (!this.chapters.length) return;
-            courseRequest('/knowledge').then((result) => { this.searchEnabled = result.enabled; }).catch(() => {});
+            courseRequest('/knowledge').then((result) => { this.searchEnabled = result.enabled; this.cloud = result.cloud; }).catch(() => {});
             const target = Number(courseParams.get('chapter'));
             const selected = this.chapters.findIndex((item) => item.id === target);
             // 按稳定的章节编号恢复位置；目录重新排序或章节下架后不使用旧下标。
@@ -73,24 +79,50 @@ new Vue({
             this.open(selected >= 0 ? selected : latest);
         },
         closeMatches() {
+            this.reply = null;
+            this.rating = null;
             this.searched = false;
             this.hits = [];
             this.searchNotice = '';
+        },
+        async rate(helpful) {
+            if (this.ratingBusy || !this.reply) return;
+            const request = this.reply;
+            this.ratingBusy = true;
+            try {
+                await courseRequest('/tutor/requests/' + request.requestId + '/feedback', 'PUT', { helpful });
+                if (this.reply === request) {
+                    this.rating = helpful;
+                    this.searchNotice = '';
+                }
+            } catch {
+                if (this.reply === request) this.searchNotice = '评价未保存，请重试';
+            } finally {
+                this.ratingBusy = false;
+            }
         },
         async search() {
             if (this.searching || !this.question) return;
             this.closeMatches();
             this.searching = true;
             try {
-                this.hits = await courseRequest('/chapters/' + this.lesson.id + '/search', 'POST', {
-                    question: this.question,
-                });
+                const chapter = this.lesson.id;
+                const root = '/chapters/' + chapter;
+                const body = { question: this.question, allowCloud: this.allowCloud };
+                this.allowCloud = false;
+                const result = await courseRequest(root + (this.tutorMode ? '/questions' : '/search'), 'POST', body);
+                if (this.lesson.id !== chapter) return;
+                if (this.tutorMode) {
+                    this.reply = result;
+                    this.hits = result.citations;
+                    if (result.status === 'UNAVAILABLE') this.searchNotice = '云端助教暂不可用，以下是本地讲义。';
+                } else this.hits = result;
                 if (!this.hits.length) this.searchNotice = '当前课程资料尚未覆盖这个问题';
             } catch (error) {
                 this.searchNotice = error.status ? error.message : '检索失败，请检查网络';
             } finally {
                 this.searching = false;
-                this.searched = true;
+                this.searched = !!(this.searchNotice || this.hits.length);
             }
         },
         async locate(hit) {
@@ -102,7 +134,8 @@ new Vue({
                 const lesson = this.chapters[index];
                 if (!lesson || lesson.contentVersion !== source.contentVersion ||
                     !lesson.content.startsWith(source.text, source.sourceAnchor)) {
-                    this.hits = [];
+                    this.closeMatches();
+                    this.searched = true;
                     this.searchNotice = '讲义已更新，请刷新课堂再检索';
                     return;
                 }
@@ -119,7 +152,8 @@ new Vue({
                     document.querySelector('article .source')?.scrollIntoView({ block: 'start' });
                 });
             } catch (error) {
-                this.hits = [];
+                this.closeMatches();
+                this.searched = true;
                 this.searchNotice = error.status ? error.message : '原文加载失败，请稍后重试';
             } finally {
                 this.searching = false;
@@ -153,6 +187,8 @@ new Vue({
         },
         open(index) {
             this.restoring = true;
+            this.closeMatches();
+            this.allowCloud = false;
             this.index = index;
             this.elapsed = 0;
             this.videoFailed = false;

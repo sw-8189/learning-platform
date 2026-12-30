@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nchu.learningplatform.mapper.TutorMapper">
+    <insert id="save">
+        INSERT INTO tutor_request
+            (id,user_id,chapter_id,status,model_version,retrieval_version,citation_refs,latency_ms,created_at)
+        VALUES (#{id},#{userId},#{chapterId},#{status},#{model},#{retrieval},#{refs},#{latency},UTC_TIMESTAMP(3))
+    </insert>
+    <select id="owns" resultType="boolean">
+        SELECT EXISTS(SELECT 1 FROM tutor_request WHERE id=#{id} AND user_id=#{userId} AND status='ANSWERED')
+    </select>
+    <update id="rate">
+        UPDATE tutor_request SET rating=#{helpful} WHERE id=#{id} AND user_id=#{userId} AND status='ANSWERED'
+    </update>
+</mapper>

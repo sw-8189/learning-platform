@@ -6,6 +6,9 @@ import com.nchu.learningplatform.dto.KnowledgeStatus;
 import com.nchu.learningplatform.service.ChapterAccess;
 import com.nchu.learningplatform.service.KnowledgeIndex;
 import com.nchu.learningplatform.service.KnowledgeSearch;
+import com.nchu.learningplatform.dto.TutorReply;
+import com.nchu.learningplatform.service.TutorClient;
+import com.nchu.learningplatform.service.TutorService;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -20,6 +23,25 @@ public class KnowledgeController {
     private final ChapterAccess access;
     private final KnowledgeIndex index;
     private final KnowledgeSearch search;
+    private final TutorService tutor;
+    private final TutorClient client;
+
+    public record Question(String question, boolean allowCloud) {}
+    public record Feedback(Boolean helpful) {}
+
+    @PostMapping("/courses/{courseId}/chapters/{chapterId}/questions")
+    public TutorReply ask(@RequestHeader(value = "Authorization", required = false) String token,
+                          @PathVariable long courseId, @PathVariable long chapterId, @RequestBody Question body) {
+        checkCourse(courseId);
+        return tutor.ask(token, courseId, chapterId, body.question(), body.allowCloud());
+    }
+
+    @PutMapping("/tutor/requests/{id}/feedback")
+    public Map<String, Boolean> feedback(@RequestHeader(value = "Authorization", required = false) String token,
+                                         @PathVariable String id, @RequestBody Feedback body) {
+        tutor.feedback(token, id, body.helpful());
+        return Map.of("saved", true);
+    }
 
     private void checkCourse(long courseId) {
         if (!index.supports(courseId)) throw new NoSuchElementException("本课程未开启知识库");
@@ -44,7 +66,7 @@ public class KnowledgeController {
 
     @GetMapping("/courses/{courseId}/knowledge")
     public Map<String, Boolean> enabled(@PathVariable long courseId) {
-        return Map.of("enabled", index.supports(courseId));
+        return Map.of("enabled", index.supports(courseId), "cloud", client.ready());
     }
 
     @PostMapping("/courses/{courseId}/chapters/{chapterId}/search")
