@@ -1,0 +1,48 @@
+.learning-profile {
+    margin: 24px 0;
+    padding: 22px 0;
+    border-block: 1px solid #dae3ec;
+    color: #203b52;
+}
+.learning-profile h3 {
+    font-size: 18px;
+    margin: 0 0 16px;
+}
+.profile-signals {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 16px;
+    font-size: 15px;
+}
+.learning-profile p {
+    margin: 6px 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #4b6375;
+    overflow-wrap: anywhere;
+}
+.profile-privacy {
+    display: flex;
+    gap: 12px 24px;
+    align-items: center;
+    flex-wrap: wrap;
+    font-size: 14px;
+    margin: 16px 0 8px;
+}
+.profile-privacy input {
+    width: 16px;
+    height: 16px;
+    margin-right: 6px;
+    vertical-align: middle;
+    accent-color: #087a65;
+}
+.learning-profile button {
+    color: #175f9c;
+    font: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+.learning-profile button:hover {
+    text-decoration: underline;
+}

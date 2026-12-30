@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nchu.learningplatform.mapper.ProfileMapper">
+    <insert id="ensure">
+        INSERT INTO profile_consent(user_id) VALUES(#{userId}) ON DUPLICATE KEY UPDATE user_id=user_id
+    </insert>
+    <select id="consent" resultType="com.nchu.learningplatform.mapper.ProfileMapper$Consent">
+        SELECT enabled,revision FROM profile_consent WHERE user_id=#{userId}
+        <if test="lock">FOR UPDATE</if>
+    </select>
+    <update id="change">
+        UPDATE profile_consent SET revision=revision+1,
+        <choose>
+            <when test="enabled != null">enabled=#{enabled}, changed_at=UTC_TIMESTAMP(3)</when>
+            <otherwise>cleared_at=UTC_TIMESTAMP(3)</otherwise>
+        </choose>
+        WHERE user_id=#{userId}
+    </update>
+    <delete id="clear">
+        DELETE FROM question_topic WHERE user_id=#{userId}
+    </delete>
+    <insert id="topic">
+        INSERT INTO question_topic(user_id,request_id,topic,weight,occurred_at,consent_revision)
+        VALUES(#{userId},#{request},#{topic},1,UTC_TIMESTAMP(3),#{revision})
+    </insert>
+    <select id="topics" resultType="com.nchu.learningplatform.mapper.ProfileMapper$Signal">
+        SELECT topic,'topic',LEAST(SUM(weight),2),TIMESTAMPDIFF(SECOND,MAX(occurred_at),UTC_TIMESTAMP(3))
+        FROM question_topic WHERE user_id=#{userId}
+        GROUP BY topic,DATE(occurred_at) ORDER BY topic,DATE(occurred_at)
+    </select>
+    <select id="activity" resultType="com.nchu.learningplatform.mapper.ProfileMapper$Signal">
+        SELECT CONCAT_WS(' ',c.category,c.title,c.tags),e.event_type,SUM(e.amount),
+               TIMESTAMPDIFF(SECOND,MAX(e.occurred_at),UTC_TIMESTAMP(3))
+        FROM learning_event e JOIN course c ON e.course_id=c.id
+        WHERE e.user_id=#{userId} AND e.occurred_at >= UTC_TIMESTAMP() - INTERVAL 180 DAY
+          AND e.event_type IN ('view','start','study','complete','undo','enroll','withdraw','click')
+        GROUP BY c.id,e.event_type,DATE(e.occurred_at)
+        ORDER BY c.id,e.event_type,DATE(e.occurred_at)
+    </select>
+    <insert id="record">
+        INSERT IGNORE INTO learning_event(user_id,course_id,chapter_id,event_type,amount,event_key,batch_id,occurred_at)
+        VALUES(#{userId},#{courseId},#{chapter},#{type},#{amount},#{key},#{batch},UTC_TIMESTAMP(3))
+    </insert>
+    <select id="completed" resultType="boolean">
+        SELECT completed FROM chapter_progress WHERE user_id=#{userId} AND chapter_id=#{chapter} FOR UPDATE
+    </select>
+    <select id="enrolled" resultType="boolean">
+        SELECT EXISTS(SELECT 1 FROM user_course WHERE user_id=#{userId} AND course_id=#{courseId})
+    </select>
+</mapper>

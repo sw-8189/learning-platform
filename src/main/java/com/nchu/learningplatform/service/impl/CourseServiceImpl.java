@@ -9,6 +9,7 @@ import com.nchu.learningplatform.mapper.CourseMapper;
 import com.nchu.learningplatform.mapper.UserCourseMapper;
 import com.nchu.learningplatform.mapper.UserMapper;
 import com.nchu.learningplatform.service.CourseService;
+import com.nchu.learningplatform.service.ProfileService;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -23,6 +24,7 @@ public class CourseServiceImpl implements CourseService {
     private static final Map<String, String> TAG_ALIASES = buildTagAliases();
 
     private final CourseMapper courseMapper;
+    private final ProfileService profiles;
 
     private final UserCourseMapper userCourseMapper;
 
@@ -99,6 +101,7 @@ public class CourseServiceImpl implements CourseService {
         uc.setCourseId(courseId);
         uc.setJoinTime(LocalDateTime.now());
         userCourseMapper.insert(uc);
+        profiles.event(userId, courseId, "enroll");
     }
 
     @Override
@@ -108,6 +111,7 @@ public class CourseServiceImpl implements CourseService {
         if (deleted == 0) {
             throw new RuntimeException("你还未加入该课程。");
         }
+        profiles.event(userId, courseId, "withdraw");
     }
 
     @Override

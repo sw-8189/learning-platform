@@ -106,6 +106,46 @@ CREATE TABLE IF NOT EXISTS tutor_request (
     FOREIGN KEY (chapter_id) REFERENCES course_chapter(id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS profile_consent (
+    user_id BIGINT PRIMARY KEY,
+    enabled BOOLEAN NOT NULL DEFAULT FALSE,
+    revision BIGINT NOT NULL DEFAULT 0,
+    changed_at DATETIME(3),
+    cleared_at DATETIME(3),
+    FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS learning_event (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    event_key VARCHAR(128) NOT NULL,
+    user_id BIGINT NOT NULL,
+    course_id BIGINT NOT NULL,
+    chapter_id BIGINT,
+    event_type VARCHAR(20) NOT NULL,
+    amount INT NOT NULL,
+    batch_id CHAR(36),
+    occurred_at DATETIME(3) NOT NULL,
+    UNIQUE KEY uk_learning_event (user_id,event_key),
+    INDEX idx_learning_time (user_id,occurred_at),
+    INDEX idx_course_activity (course_id,event_type,occurred_at),
+    FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE,
+    FOREIGN KEY (course_id) REFERENCES course(id) ON DELETE CASCADE,
+    FOREIGN KEY (chapter_id) REFERENCES course_chapter(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS question_topic (
+    user_id BIGINT NOT NULL,
+    request_id CHAR(36) NOT NULL,
+    topic VARCHAR(64) NOT NULL,
+    weight DOUBLE NOT NULL,
+    occurred_at DATETIME(3) NOT NULL,
+    consent_revision BIGINT NOT NULL,
+    PRIMARY KEY (request_id,topic),
+    INDEX idx_topic_time (user_id,occurred_at),
+    FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE,
+    FOREIGN KEY (request_id) REFERENCES tutor_request(id) ON DELETE CASCADE
+);
+
 -- A separate marker keeps deliberately emptied courses empty on restart.
 CREATE TABLE IF NOT EXISTS chapter_import (
     course_id BIGINT PRIMARY KEY,

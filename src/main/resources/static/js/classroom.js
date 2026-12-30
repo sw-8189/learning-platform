@@ -190,6 +190,8 @@ new Vue({
             this.closeMatches();
             this.allowCloud = false;
             this.index = index;
+            this.startPending = true;
+            this.retryPoint = null;
             this.elapsed = 0;
             this.videoFailed = false;
             this.pendingCompletion = null;
@@ -247,6 +249,7 @@ new Vue({
         },
         async toggleComplete() {
             if (this.saving || this.switching || this.leaving) return;
+            if (this.retryPoint && !(await this.save())) return;
             this.pendingCompletion = !this.lesson.completed;
             await this.save();
         },
@@ -266,7 +269,9 @@ new Vue({
             const lesson = this.lesson;
             const video = this.$refs.video;
             const range = document.documentElement.scrollHeight - window.innerHeight;
-            const point = {
+            const point = this.retryPoint || {
+                eventKey: crypto.randomUUID ? crypto.randomUUID() : Date.now() + '_' + Math.random().toString(36).slice(2),
+                started: this.startPending,
                 videoSeconds:
                     video && video.readyState > 0 ? Math.max(0, Math.floor(video.currentTime)) : lesson.videoSeconds,
                 readPercent:
@@ -279,6 +284,8 @@ new Vue({
             this.saving = true;
             this.inFlight = courseRequest('/chapters/' + lesson.id + '/progress', 'POST', point, true)
                 .then(() => {
+                    this.retryPoint = null;
+                    this.startPending = false;
                     this.elapsed -= point.elapsedSeconds * 1000;
                     lesson.studySeconds += point.elapsedSeconds;
                     lesson.lastStudiedAt = new Date().toISOString();
@@ -290,6 +297,7 @@ new Vue({
                     return true;
                 })
                 .catch((error) => {
+                    this.retryPoint = point;
                     this.saveError = error.status ? error.message : '进度暂未保存，请检查网络';
                     return false;
                 })

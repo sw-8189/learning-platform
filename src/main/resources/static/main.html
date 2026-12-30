@@ -6,6 +6,7 @@
         <title>学习空间 - 智慧学习平台</title>
         <link rel="stylesheet" href="/css/style.css" />
         <link rel="stylesheet" href="/css/main.css" />
+        <link rel="stylesheet" href="/css/personalization.css" />
         <link rel="stylesheet" href="/css/learning-tools.css" />
         <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
@@ -451,6 +452,33 @@
                         </div>
                     </div>
 
+                    <section class="learning-profile" aria-label="学习画像">
+                        <h3>学习画像</h3>
+                        <template v-if="portrait">
+                            <div class="profile-signals">
+                                <div>
+                                    <strong>近期学习方向</strong>
+                                    <p>{{ topTopics(portrait.recent) || '还没有足够的学习记录' }}</p>
+                                </div>
+                                <div>
+                                    <strong>助教提问主题</strong>
+                                    <p>{{ portrait.enabled ? topTopics(portrait.questions) || '尚未识别到主题' : '未参与推荐' }}</p>
+                                </div>
+                            </div>
+                            <div class="profile-privacy">
+                                <label>
+                                    <input type="checkbox" :checked="portrait.enabled" :disabled="profileBusy"
+                                        @change="changeConsent($event)" />
+                                    允许分析新提问的主题，用于课程推荐
+                                </label>
+                                <button type="button" :disabled="profileBusy" @click="clearTopics">清除提问主题</button>
+                            </div>
+                            <p>仅在本地提取主题，不保存提问原文。关闭后停止分析和使用，已存主题可单独清除。</p>
+                        </template>
+                        <p v-if="profileMessage" role="status">{{ profileMessage }}
+                            <button v-if="!portrait" :disabled="profileBusy" @click="readProfile">重试</button>
+                        </p>
+                    </section>
                     <div class="glass-panel form-panel">
                         <h3 class="panel-title">编辑个人信息</h3>
                         <form id="profileForm" class="inline-form" @submit.prevent="updateUserInfo">
@@ -3165,6 +3193,7 @@
 
         <script src="/js/platform-text.js"></script>
         <script src="/js/learning-tools.js"></script>
+        <script src="/js/personalization.js"></script>
         <script src="/js/main-app.js"></script>
     </body>
 </html>

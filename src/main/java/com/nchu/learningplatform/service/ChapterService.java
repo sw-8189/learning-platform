@@ -8,6 +8,8 @@ import com.nchu.learningplatform.entity.CourseChapter;
 import com.nchu.learningplatform.mapper.ChapterMapper;
 import com.nchu.learningplatform.mapper.KnowledgeMapper;
 import org.springframework.context.ApplicationEventPublisher;
+import com.nchu.learningplatform.mapper.ProfileMapper;
+import java.util.UUID;
 import java.net.URI;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -20,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ChapterService {
 
     private final ChapterMapper chapters;
+    private final ProfileMapper activity;
     private final KnowledgeMapper knowledge;
     private final ApplicationEventPublisher events;
 
@@ -147,6 +150,20 @@ public class ChapterService {
             point.elapsedSeconds() > 60
         ) {
             throw new IllegalArgumentException("学习进度参数无效");
+        }
+        if (point.completed() != null) chapters.lockCourse(courseId);
+        if (!chapters.available(courseId, id, userId)) throw new SecurityException("章节已下架或尚未加入该课程");
+        String key = point.eventKey() == null ? UUID.randomUUID().toString() : point.eventKey();
+        if (!key.matches("[a-zA-Z0-9_-]{8,64}")) throw new IllegalArgumentException("无效的进度编号");
+        key = id + ":" + key;
+        // Reserve the incremental study event before adding seconds. A retried checkpoint is a no-op.
+        if (point.elapsedSeconds() > 0 && activity.record(userId, courseId, id, "study",
+            point.elapsedSeconds(), "study:" + key, null) == 0) return;
+        if (point.started()) activity.record(userId, courseId, id, "start", 1, "start:" + key, null);
+        if (point.completed() != null) {
+            boolean wasDone = Boolean.TRUE.equals(activity.completed(userId, id));
+            if (wasDone != point.completed() && activity.record(userId, courseId, id,
+                point.completed() ? "complete" : "undo", 1, "completion:" + key, null) == 0) return;
         }
         // MySQL 对重复且无变化的更新也可能返回 0。
         if (chapters.saveProgress(courseId, id, userId, point) == 0 && !chapters.available(courseId, id, userId)) {
