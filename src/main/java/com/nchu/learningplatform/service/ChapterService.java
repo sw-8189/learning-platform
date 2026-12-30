@@ -56,6 +56,9 @@ public class ChapterService {
         }
         chapter.setCourseId(courseId);
         chapter.setTitle(title);
+        if (id != null && !content.equals(chapter.getContent())) {
+            chapter.setContentVersion(chapter.getContentVersion() + 1);
+        }
         chapter.setContent(content);
         chapter.setVideoUrl(video);
         chapter.setMaterialUrl(material);

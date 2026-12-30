@@ -66,6 +66,8 @@ CREATE TABLE IF NOT EXISTS course_chapter (
     course_id BIGINT NOT NULL,
     title VARCHAR(120) NOT NULL,
     content MEDIUMTEXT NOT NULL,
+    content_version BIGINT NOT NULL DEFAULT 1,
+    content_hash CHAR(64) GENERATED ALWAYS AS (SHA2(content, 256)) VIRTUAL,
     video_url VARCHAR(2048),
     material_url VARCHAR(2048),
     sort_order INT NOT NULL,
