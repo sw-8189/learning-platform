@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>在线学习 - 智慧学习平台</title>
         <link rel="stylesheet" href="/css/chapters.css" />
-        <script defer src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+        <script defer src="/js/vendor/vue-2.6.14.min.js"></script>
         <script defer src="/js/chapter-api.js"></script>
         <script defer src="/js/classroom.js"></script>
     </head>
@@ -96,6 +96,30 @@
                             <div v-if="saveError" role="alert" class="problem">
                                 {{ saveError }} <button @click="retry" :disabled="saving">重新保存</button>
                             </div>
+                            <section v-if="searchEnabled" class="knowledge" aria-label="讲义检索">
+                                <form class="lookup" @submit.prevent="search">
+                                    <input v-model.trim="question" type="search" required maxlength="300"
+                                        placeholder="搜索本课程讲义" aria-label="搜索本课程讲义" />
+                                    <button class="primary" :disabled="searching || !question || switching">
+                                        {{ searching ? '检索中' : '查找讲义' }}
+                                    </button>
+                                </form>
+                                <div v-if="searched" class="matches" aria-live="polite">
+                                    <div class="lookup-head">
+                                        <strong>讲义检索结果</strong>
+                                        <button title="关闭检索结果" aria-label="关闭检索结果" @click="closeMatches">
+                                            <svg aria-hidden="true"><use href="/image/icons/learning.svg#x" /></svg>
+                                        </button>
+                                    </div>
+                                    <p v-if="searchNotice">{{ searchNotice }}</p>
+                                    <button class="hit" v-for="hit in hits" :key="hit.chunkId"
+                                        @click="locate(hit)" :disabled="switching || searching">
+                                        <strong>{{ hit.title }} · 第 {{ hit.ordinal }} 段</strong>
+                                        <span>{{ hit.text.replace(/^## /, '') }}</span>
+                                        <svg aria-hidden="true"><use href="/image/icons/learning.svg#chevron-right" /></svg>
+                                    </button>
+                                </div>
+                            </section>
                             <article :key="lesson.id">
                                 <h2>{{ lesson.title }}</h2>
                                 <video

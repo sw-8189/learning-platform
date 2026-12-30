@@ -38,6 +38,20 @@ CREATE TABLE IF NOT EXISTS course_chapter (
     CONSTRAINT fk_chapter_course FOREIGN KEY (course_id) REFERENCES course(id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS knowledge_chunk (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    chapter_id BIGINT NOT NULL,
+    content_version BIGINT NOT NULL,
+    source_hash CHAR(64) NOT NULL,
+    ordinal INT NOT NULL,
+    source_anchor INT NOT NULL,
+    body MEDIUMTEXT NOT NULL,
+    embedding BLOB NOT NULL,
+    encoder_version VARCHAR(96) NOT NULL,
+    UNIQUE KEY uk_knowledge (chapter_id, content_version, ordinal, encoder_version),
+    CONSTRAINT fk_chunk_chapter FOREIGN KEY (chapter_id) REFERENCES course_chapter(id) ON DELETE CASCADE
+);
+
 -- A separate marker keeps deliberately emptied courses empty on restart.
 CREATE TABLE IF NOT EXISTS chapter_import (
     course_id BIGINT PRIMARY KEY,

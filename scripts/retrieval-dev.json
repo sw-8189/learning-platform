@@ -1,0 +1,151 @@
+[
+  {
+    "courseId": 1,
+    "questions": [
+      {
+        "question": "修改源文件后怎么重新编译",
+        "chapter": "Java开发环境搭建"
+      },
+      {
+        "question": "平均数为什么会丢失小数",
+        "chapter": "Java基础语法"
+      },
+      {
+        "question": "一本书怎样防止重复借出",
+        "chapter": "面向对象编程"
+      },
+      {
+        "question": "Map 适合什么使用场景",
+        "chapter": "Java核心API"
+      },
+      {
+        "question": "如何通过条码查找借阅记录",
+        "chapter": "项目实战"
+      },
+      {
+        "question": "量子纠缠如何测量",
+        "chapter": null
+      },
+      {
+        "question": "如何训练神经网络",
+        "chapter": null
+      },
+      {
+        "question": "Java 怎么对接微信支付",
+        "chapter": null
+      }
+    ]
+  },
+  {
+    "courseId": 2,
+    "questions": [
+      {
+        "question": "HTML 表单有哪些控件",
+        "chapter": "HTML基础"
+      },
+      {
+        "question": "表单如何适配手机窄屏",
+        "chapter": "CSS样式设计"
+      },
+      {
+        "question": "按回车提交表单怎么添加任务",
+        "chapter": "JavaScript编程"
+      },
+      {
+        "question": "个人作品集怎么呈现待办项目",
+        "chapter": "项目实战"
+      },
+      {
+        "question": "如何烤面包",
+        "chapter": null
+      }
+    ]
+  },
+  {
+    "courseId": 4,
+    "questions": [
+      {
+        "question": "启动类如何启动服务",
+        "chapter": "Spring Boot入门"
+      },
+      {
+        "question": "如何提供 HTTP 接口",
+        "chapter": "Web开发"
+      },
+      {
+        "question": "项目如何连接 MySQL",
+        "chapter": "数据访问"
+      },
+      {
+        "question": "为什么登录后还是不能查看课件",
+        "chapter": "安全与认证"
+      },
+      {
+        "question": "怎样处理重复消费选课事件",
+        "chapter": "微服务实践"
+      },
+      {
+        "question": "如何设计卫星天线",
+        "chapter": null
+      }
+    ]
+  },
+  {
+    "courseId": 5,
+    "questions": [
+      {
+        "question": "数组变化后页面如何更新",
+        "chapter": "Vue 3基础"
+      },
+      {
+        "question": "怎么分享详情链接",
+        "chapter": "Vue生态工具"
+      },
+      {
+        "question": "Node.js 如何实现筛选接口",
+        "chapter": "Node.js后端开发"
+      },
+      {
+        "question": "切换筛选条件时怎样避免旧请求覆盖",
+        "chapter": "前后端联调"
+      },
+      {
+        "question": "如何保存任务修改",
+        "chapter": "项目实战"
+      },
+      {
+        "question": "唐朝首都是哪里",
+        "chapter": null
+      }
+    ]
+  },
+  {
+    "courseId": 11,
+    "questions": [
+      {
+        "question": "如何设计选课记录表",
+        "chapter": "数据库基础"
+      },
+      {
+        "question": "如何统计无人选的课程",
+        "chapter": "SQL语句"
+      },
+      {
+        "question": "怎么查最近加入的学生",
+        "chapter": "索引与优化"
+      },
+      {
+        "question": "怎么避免最后一个名额被抢两次",
+        "chapter": "高级特性"
+      },
+      {
+        "question": "订单为什么保留成交价格",
+        "chapter": "实战项目"
+      },
+      {
+        "question": "月球距离地球多远",
+        "chapter": null
+      }
+    ]
+  }
+]

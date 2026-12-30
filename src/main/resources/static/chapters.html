@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>章节管理 - 智慧学习平台</title>
         <link rel="stylesheet" href="/css/chapters.css" />
-        <script defer src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+        <script defer src="/js/vendor/vue-2.6.14.min.js"></script>
         <script defer src="/js/chapter-api.js"></script>
         <script defer src="/js/chapters.js"></script>
     </head>
@@ -58,7 +58,10 @@
                                         <span class="chapter-meta"
                                             ><strong>{{ chapter.title }}</strong>
                                             <small :class="{published:chapter.published}"
-                                                >{{ chapter.published ? '已发布' : '草稿' }}</small
+                                                >{{ chapter.published ? '已发布' : '草稿' }}
+                                                <template v-if="indices[chapter.id] && chapter.published">
+                                                    · {{ indices[chapter.id].state }}
+                                                </template></small
                                             >
                                         </span>
                                     </button>
@@ -97,6 +100,19 @@
                                     <button @click="preview=false" :aria-pressed="!preview">编辑</button>
                                     <button @click="preview=true" :aria-pressed="preview">预览</button>
                                 </div>
+                            </div>
+                            <div v-if="selectedIndex || indexError" class="index-info" role="status">
+                                <div v-if="indexError">{{ indexError }}</div>
+                                <div v-else>
+                                    <strong>讲义索引</strong> · 版本 {{ selectedIndex.contentVersion }} ·
+                                    {{ selectedIndex.state }} · {{ selectedIndex.count }} 段
+                                    <p v-if="selectedIndex.reason">{{ selectedIndex.reason }}</p>
+                                </div>
+                                <button v-if="indexError || ['失败','待索引'].includes(selectedIndex.state)"
+                                    class="secondary" :disabled="busy || indexing" @click="refreshIndex(!indexError)">
+                                    <svg aria-hidden="true"><use href="/image/icons/learning.svg#rotate-ccw" /></svg>
+                                    {{ indexing ? '处理中' : indexError ? '刷新' : '重建索引' }}
+                                </button>
                             </div>
                             <form @submit.prevent="save">
                                 <fieldset v-if="!preview" :disabled="busy">

@@ -7,7 +7,7 @@ const courseToken = localStorage.getItem('token');
 async function courseRequest(path, method = 'GET', data, keepalive = false) {
     if (!courseToken) throw Object.assign(new Error('请先登录'), { status: 401 });
     if (!Number.isSafeInteger(courseId) || courseId < 1) throw new Error('课程编号无效');
-    const response = await fetch(courseRoot + path, {
+    const response = await fetch(path.startsWith('/admin/') ? '/api' + path : courseRoot + path, {
         method,
         keepalive,
         headers: { Authorization: courseToken, 'Content-Type': 'application/json' },
@@ -28,6 +28,7 @@ Vue.component('lesson-notes', {
     props: { content: { type: String, required: true } },
     computed: {
         blocks() {
+            let offset = 0;
             return this.content
                 .split(/^```[\w-]*\r?\n([\s\S]*?)\r?\n```[ \t]*\r?$/gm)
                 .flatMap((part, index) => {
@@ -38,14 +39,20 @@ Vue.component('lesson-notes', {
                         return { tag: 'p', text };
                     });
                 })
-                .filter((block) => block.text);
+                .filter((block) => block.text)
+                .map((block) => {
+                    const raw = block.tag === 'h3' ? '## ' + block.text : block.text;
+                    const start = this.content.indexOf(raw, offset);
+                    offset = start + raw.length;
+                    return { ...block, start };
+                });
         },
     },
     render(h) {
         return h(
             'div',
             { class: 'prose' },
-            this.blocks.map(({ tag, text }) => h(tag, tag === 'pre' ? [h('code', text)] : text))
+            this.blocks.map(({ tag, text, start }) => h(tag, { attrs: { 'data-start': start } }, tag === 'pre' ? [h('code', text)] : text))
         );
     },
 });

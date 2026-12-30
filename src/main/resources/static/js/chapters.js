@@ -18,6 +18,9 @@ new Vue({
             endpoint: '/chapters',
             backUrl: courseParams.get('from') === 'admin' ? '/admin.html#courses' : '/main.html#admin-courses',
             busy: false,
+            indices: {},
+            indexing: false,
+            indexError: '',
             preview: false,
             notice: '',
             failed: false,
@@ -26,6 +29,9 @@ new Vue({
         };
     },
     computed: {
+        selectedIndex() {
+            return this.indices[this.form.id];
+        },
         publishedCount() {
             return this.chapters.filter((item) => item.published).length;
         },
@@ -45,6 +51,26 @@ new Vue({
     methods: {
         onLoaded() {
             this.open(this.chapters[0]);
+            this.refreshIndex();
+        },
+        async refreshIndex(retry = false) {
+            this.indexing = true;
+            const request = this.indexRequest = (this.indexRequest || 0) + 1;
+            try {
+                const url = '/admin/courses/' + courseId + '/knowledge';
+                const items = retry
+                    ? await courseRequest(url + '/reindex?chapterId=' + this.form.id, 'POST')
+                    : await courseRequest(url);
+                if (request !== this.indexRequest) return;
+                this.indices = Object.fromEntries(items.map((item) => [item.chapterId, item]));
+                this.indexError = '';
+            } catch (error) {
+                if (request !== this.indexRequest) return;
+                this.indices = {};
+                this.indexError = error.status === 404 ? '' : '无法读取索引状态';
+            } finally {
+                if (request === this.indexRequest) this.indexing = false;
+            }
         },
         warn(event) {
             if (!this.dirty) return;
@@ -86,6 +112,7 @@ new Vue({
             this.failed = false;
             try {
                 await work();
+                await this.refreshIndex();
                 this.notice = message;
             } catch (error) {
                 this.failed = true;
