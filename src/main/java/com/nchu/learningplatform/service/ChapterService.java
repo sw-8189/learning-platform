@@ -6,6 +6,8 @@ import com.nchu.learningplatform.dto.LessonView;
 import com.nchu.learningplatform.dto.StudyCheckpoint;
 import com.nchu.learningplatform.entity.CourseChapter;
 import com.nchu.learningplatform.mapper.ChapterMapper;
+import com.nchu.learningplatform.mapper.KnowledgeMapper;
+import org.springframework.context.ApplicationEventPublisher;
 import java.net.URI;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -18,6 +20,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class ChapterService {
 
     private final ChapterMapper chapters;
+    private final KnowledgeMapper knowledge;
+    private final ApplicationEventPublisher events;
 
     public List<CourseChapter> list(long courseId) {
         return chapters.list(courseId);
@@ -56,6 +60,7 @@ public class ChapterService {
         }
         chapter.setCourseId(courseId);
         chapter.setTitle(title);
+        boolean changed = id == null || !content.equals(chapter.getContent()) || form.published() != chapter.isPublished();
         if (id != null && !content.equals(chapter.getContent())) {
             chapter.setContentVersion(chapter.getContentVersion() + 1);
         }
@@ -68,6 +73,12 @@ public class ChapterService {
             chapters.insert(chapter);
         } else {
             chapters.update(chapter);
+        }
+        if (changed) {
+            if (id != null) knowledge.clear(id);
+            if (chapter.isPublished() && !content.isEmpty()) {
+                events.publishEvent(new KnowledgeIndex.Changed(courseId, chapter.getId()));
+            }
         }
         return chapter;
     }

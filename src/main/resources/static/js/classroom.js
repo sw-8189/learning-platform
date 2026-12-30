@@ -7,6 +7,12 @@ new Vue({
             endpoint: '/classroom',
             backUrl: '/main.html#my-courses',
             index: 0,
+            searchEnabled: false,
+            question: '',
+            searching: false,
+            searched: false,
+            searchNotice: '',
+            hits: [],
             expanded: false,
             videoFailed: false,
             switching: false,
@@ -56,6 +62,7 @@ new Vue({
     methods: {
         onLoaded() {
             if (!this.chapters.length) return;
+            courseRequest('/knowledge').then((result) => { this.searchEnabled = result.enabled; }).catch(() => {});
             const target = Number(courseParams.get('chapter'));
             const selected = this.chapters.findIndex((item) => item.id === target);
             // 按稳定的章节编号恢复位置；目录重新排序或章节下架后不使用旧下标。
@@ -64,6 +71,59 @@ new Vue({
                 0
             );
             this.open(selected >= 0 ? selected : latest);
+        },
+        closeMatches() {
+            this.searched = false;
+            this.hits = [];
+            this.searchNotice = '';
+        },
+        async search() {
+            if (this.searching || !this.question) return;
+            this.closeMatches();
+            this.searching = true;
+            try {
+                this.hits = await courseRequest('/chapters/' + this.lesson.id + '/search', 'POST', {
+                    question: this.question,
+                });
+                if (!this.hits.length) this.searchNotice = '当前课程资料尚未覆盖这个问题';
+            } catch (error) {
+                this.searchNotice = error.status ? error.message : '检索失败，请检查网络';
+            } finally {
+                this.searching = false;
+                this.searched = true;
+            }
+        },
+        async locate(hit) {
+            if (this.searching || this.switching || this.restoring) return;
+            this.searching = true;
+            try {
+                const source = await courseRequest('/citations/' + hit.chunkId);
+                const index = this.chapters.findIndex((item) => item.id === source.chapterId);
+                const lesson = this.chapters[index];
+                if (!lesson || lesson.contentVersion !== source.contentVersion ||
+                    !lesson.content.startsWith(source.text, source.sourceAnchor)) {
+                    this.hits = [];
+                    this.searchNotice = '讲义已更新，请刷新课堂再检索';
+                    return;
+                }
+                await this.choose(index);
+                if (this.index !== index) return;
+                this.closeMatches();
+                await this.$nextTick();
+                requestAnimationFrame(() => {
+                    const nodes = [...document.querySelectorAll('article .prose [data-start]')];
+                    const end = source.sourceAnchor + source.text.length;
+                    for (const node of nodes) {
+                        node.classList.toggle('source', node.dataset.start >= source.sourceAnchor && node.dataset.start < end);
+                    }
+                    document.querySelector('article .source')?.scrollIntoView({ block: 'start' });
+                });
+            } catch (error) {
+                this.hits = [];
+                this.searchNotice = error.status ? error.message : '原文加载失败，请稍后重试';
+            } finally {
+                this.searching = false;
+            }
         },
         chapterState(item) {
             if (item.completed) return '已完成';

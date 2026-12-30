@@ -477,6 +477,71 @@ video {
 .load-state p {
     margin-bottom: 18px;
 }
+.knowledge {
+    margin-block: 20px 24px;
+}
+.lookup,
+.lookup-head,
+.index-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+.lookup input[type='search'] {
+    margin: 0;
+    min-width: 0;
+    height: 42px;
+}
+.matches,
+.index-info {
+    padding: 12px 16px;
+    margin-top: 12px;
+    font-size: 14px;
+    line-height: 1.7;
+    border-left: 3px solid var(--green);
+    background: #f1f9f7;
+    overflow-wrap: anywhere;
+}
+.lookup-head,
+.index-info strong {
+    color: var(--green);
+}
+.lookup-head button {
+    width: 32px;
+    height: 32px;
+}
+.hit {
+    display: grid;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 10px;
+    padding: 12px 0;
+    border-top: 1px solid #d5e7e0;
+    text-align: left;
+}
+.hit strong,
+.hit svg {
+    color: var(--accent);
+}
+.hit:hover strong {
+    text-decoration: underline;
+}
+.hit span {
+    grid-column: 1;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.hit svg {
+    grid-area: 1 / 2 / 3;
+}
+.prose .source {
+    scroll-margin-top: 24px;
+    background: #fff3c4;
+    box-shadow: 0 0 0 5px #fff3c4;
+}
 @media (max-width: 760px) {
     .topbar-inner {
         height: 56px;

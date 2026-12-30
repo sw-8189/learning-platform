@@ -5,9 +5,8 @@ import com.nchu.learningplatform.dto.ChapterSummary;
 import com.nchu.learningplatform.dto.LessonView;
 import com.nchu.learningplatform.dto.StudyCheckpoint;
 import com.nchu.learningplatform.entity.CourseChapter;
-import com.nchu.learningplatform.service.AdminService;
+import com.nchu.learningplatform.service.ChapterAccess;
 import com.nchu.learningplatform.service.ChapterService;
-import com.nchu.learningplatform.service.SessionService;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -15,26 +14,14 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/courses/{courseId}")
 @RequiredArgsConstructor
 public class ChapterController {
 
-    private final SessionService sessions;
+    private final ChapterAccess access;
     private final ChapterService chapters;
-    private final AdminService admins;
-
-    private long signedIn(String token) {
-        Long id = sessions.getUserIdByToken(token);
-        if (id == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "请重新登录");
-        return id;
-    }
-
-    private void requireAdmin(String token) {
-        if (!admins.isAdmin(signedIn(token))) throw new SecurityException("仅管理员可管理章节");
-    }
 
     @GetMapping("/outline")
     public List<ChapterSummary> outline(@PathVariable long courseId) {
@@ -46,7 +33,7 @@ public class ChapterController {
         @RequestHeader(value = "Authorization", required = false) String token,
         @PathVariable long courseId
     ) {
-        requireAdmin(token);
+        access.requireAdmin(token);
         return chapters.list(courseId);
     }
 
@@ -57,7 +44,7 @@ public class ChapterController {
         @PathVariable long courseId,
         @RequestBody ChapterForm form
     ) {
-        requireAdmin(token);
+        access.requireAdmin(token);
         return chapters.save(courseId, null, form);
     }
 
@@ -68,7 +55,7 @@ public class ChapterController {
         @PathVariable long id,
         @RequestBody ChapterForm form
     ) {
-        requireAdmin(token);
+        access.requireAdmin(token);
         return chapters.save(courseId, id, form);
     }
 
@@ -80,7 +67,7 @@ public class ChapterController {
         @PathVariable long id,
         @RequestParam int position
     ) {
-        requireAdmin(token);
+        access.requireAdmin(token);
         chapters.move(courseId, id, position);
     }
 
@@ -91,7 +78,7 @@ public class ChapterController {
         @PathVariable long courseId,
         @PathVariable long id
     ) {
-        requireAdmin(token);
+        access.requireAdmin(token);
         chapters.delete(courseId, id);
     }
 
@@ -100,7 +87,7 @@ public class ChapterController {
         @RequestHeader(value = "Authorization", required = false) String token,
         @PathVariable long courseId
     ) {
-        return chapters.classroom(courseId, signedIn(token));
+        return chapters.classroom(courseId, access.signedIn(token));
     }
 
     @PostMapping("/chapters/{id}/progress")
@@ -110,7 +97,7 @@ public class ChapterController {
         @PathVariable long id,
         @RequestBody StudyCheckpoint point
     ) {
-        chapters.record(courseId, id, signedIn(token), point);
+        chapters.record(courseId, id, access.signedIn(token), point);
         return Map.of("saved", true);
     }
 
