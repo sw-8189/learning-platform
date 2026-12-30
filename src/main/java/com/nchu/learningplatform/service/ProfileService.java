@@ -4,6 +4,7 @@ import com.nchu.learningplatform.dto.LearningProfile;
 import com.nchu.learningplatform.mapper.CourseMapper;
 import com.nchu.learningplatform.mapper.ProfileMapper;
 import com.nchu.learningplatform.mapper.UserMapper;
+import com.nchu.learningplatform.mapper.RecommendationMapper;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -14,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class ProfileService {
     private final ProfileMapper data;
+    private final RecommendationMapper recommendations;
     private final UserMapper users;
     private final CourseMapper courses;
     @Value("${app.profile.half-life-days:14}") private int halfLife;
@@ -41,6 +43,7 @@ public class ProfileService {
     public LearningProfile change(long user, Boolean enabled) {
         consent(user, true);
         data.change(user, enabled);
+        recommendations.invalidate(user);
         if (enabled == null) data.clear(user);
         return get(user);
     }

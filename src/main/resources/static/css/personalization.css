@@ -46,3 +46,33 @@
 .learning-profile button:hover {
     text-decoration: underline;
 }
+
+.ranking-reason,
+.ranking-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    justify-content: space-between;
+    color: #13695a;
+    font-size: 13px;
+    line-height: 1.55;
+    margin: 6px 0 12px;
+}
+.ranking-status button,
+.ranking-reason button {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    font: inherit;
+    cursor: pointer;
+    border: none;
+    padding: 4px 0;
+    background: transparent;
+    color: #445f79;
+}
+.ranking-status button:hover,
+.ranking-reason button:hover {
+    color: #135b97;
+    text-decoration: underline;
+}

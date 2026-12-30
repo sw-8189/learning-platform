@@ -108,6 +108,33 @@ CREATE TABLE IF NOT EXISTS question_topic (
     FOREIGN KEY (request_id) REFERENCES tutor_request(id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS recommendation_batch (
+    id CHAR(36) PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    as_of DATETIME(3) NOT NULL,
+    algorithm_version VARCHAR(64) NOT NULL,
+    candidate_version VARCHAR(64) NOT NULL,
+    config_version VARCHAR(128) NOT NULL,
+    revision BIGINT NOT NULL,
+    INDEX idx_batch_user (user_id,as_of),
+    FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS recommendation_item (
+    batch_id CHAR(36) NOT NULL,
+    course_id BIGINT NOT NULL,
+    rank_no INT NOT NULL,
+    score DOUBLE NOT NULL,
+    popular DOUBLE NOT NULL,
+    tag_score DOUBLE NOT NULL,
+    behavior_score DOUBLE NOT NULL,
+    reason_type VARCHAR(120) NOT NULL,
+    PRIMARY KEY(batch_id,course_id),
+    UNIQUE KEY uk_batch_rank (batch_id,rank_no),
+    FOREIGN KEY (batch_id) REFERENCES recommendation_batch(id) ON DELETE CASCADE,
+    FOREIGN KEY (course_id) REFERENCES course(id) ON DELETE CASCADE
+);
+
 -- A separate marker keeps deliberately emptied courses empty on restart.
 CREATE TABLE IF NOT EXISTS chapter_import (
     course_id BIGINT PRIMARY KEY,
