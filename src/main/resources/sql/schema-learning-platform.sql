@@ -90,6 +90,22 @@ CREATE TABLE IF NOT EXISTS knowledge_chunk (
     CONSTRAINT fk_chunk_chapter FOREIGN KEY (chapter_id) REFERENCES course_chapter(id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS tutor_request (
+    id CHAR(36) PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    chapter_id BIGINT NOT NULL,
+    status VARCHAR(32) NOT NULL,
+    model_version VARCHAR(128),
+    retrieval_version VARCHAR(128) NOT NULL,
+    citation_refs VARCHAR(256) NOT NULL,
+    latency_ms BIGINT NOT NULL,
+    rating BOOLEAN,
+    created_at DATETIME(3) NOT NULL,
+    INDEX idx_tutor_user (user_id, created_at),
+    FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE,
+    FOREIGN KEY (chapter_id) REFERENCES course_chapter(id) ON DELETE CASCADE
+);
+
 -- A separate marker keeps deliberately emptied courses empty on restart.
 CREATE TABLE IF NOT EXISTS chapter_import (
     course_id BIGINT PRIMARY KEY,

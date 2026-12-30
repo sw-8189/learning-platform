@@ -7,7 +7,7 @@ const courseToken = localStorage.getItem('token');
 async function courseRequest(path, method = 'GET', data, keepalive = false) {
     if (!courseToken) throw Object.assign(new Error('请先登录'), { status: 401 });
     if (!Number.isSafeInteger(courseId) || courseId < 1) throw new Error('课程编号无效');
-    const response = await fetch(path.startsWith('/admin/') ? '/api' + path : courseRoot + path, {
+    const response = await fetch((path.startsWith('/admin/') || path.startsWith('/tutor/')) ? '/api' + path : courseRoot + path, {
         method,
         keepalive,
         headers: { Authorization: courseToken, 'Content-Type': 'application/json' },
