@@ -12,6 +12,16 @@
     <select id="lockCourse" resultType="long">
         SELECT id FROM course WHERE id = #{courseId} FOR UPDATE
     </select>
+    <select id="importedCourseTitle" resultType="string">
+        SELECT c.title FROM course c JOIN chapter_import i ON i.course_id = c.id
+        WHERE c.id = #{courseId} FOR UPDATE
+    </select>
+    <update id="upgradeLesson">
+        UPDATE course_chapter SET content_version = content_version + 1, content = #{body}
+        WHERE id = #{chapter.id} AND course_id = #{chapter.courseId} AND published = TRUE
+          AND content_version = 1 AND content_hash = #{chapter.contentHash}
+          AND BINARY title = BINARY #{chapter.title}
+    </update>
     <select id="list" resultType="CourseChapter">
         SELECT * FROM course_chapter WHERE course_id = #{courseId} ORDER BY sort_order, id
     </select>
@@ -23,7 +33,9 @@
         VALUES (#{courseId}, #{title}, #{content}, #{videoUrl}, #{materialUrl}, #{sortOrder}, #{published})
     </insert>
     <update id="update">
-        UPDATE course_chapter SET title = #{title}, content = #{content}, video_url = #{videoUrl},
+        UPDATE course_chapter
+        SET content_version = content_version + IF(BINARY content = BINARY #{content}, 0, 1),
+            title = #{title}, content = #{content}, video_url = #{videoUrl},
             material_url = #{materialUrl}, published = #{published}
         WHERE id = #{id} AND course_id = #{courseId}
     </update>

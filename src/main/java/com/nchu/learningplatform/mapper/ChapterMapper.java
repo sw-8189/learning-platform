@@ -14,6 +14,8 @@ public interface ChapterMapper {
     List<Course> pendingOutlines();
     int markImported(long courseId);
     Long lockCourse(long courseId);
+    String importedCourseTitle(long courseId);
+    int upgradeLesson(@Param("chapter") CourseChapter chapter, @Param("body") String body);
     List<CourseChapter> list(long courseId);
     List<ChapterSummary> outline(long courseId);
     void insert(CourseChapter chapter);

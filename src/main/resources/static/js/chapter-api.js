@@ -23,14 +23,21 @@ async function courseRequest(path, method = 'GET', data, keepalive = false) {
     return result;
 }
 
-// 讲义支持围栏代码块。正文和代码都作为文本渲染，不执行讲义中的 HTML。
+// 只识别二级标题和围栏代码。所有内容均交给 Vue 创建文本节点，包括讲义中的 HTML 示例。
 Vue.component('lesson-notes', {
     props: { content: { type: String, required: true } },
     computed: {
         blocks() {
             return this.content
                 .split(/^```[\w-]*\r?\n([\s\S]*?)\r?\n```[ \t]*\r?$/gm)
-                .map((text, index) => ({ code: index % 2 === 1, text: text.replace(/^\s*\n|\s+$/g, '') }))
+                .flatMap((part, index) => {
+                    if (index % 2) return [{ tag: 'pre', text: part }];
+                    return part.split(/\r?\n(?:[ \t]*\r?\n)+/).map((paragraph) => {
+                        const text = paragraph.trim();
+                        if (/^## [^\r\n]+$/.test(text)) return { tag: 'h3', text: text.slice(3) };
+                        return { tag: 'p', text };
+                    });
+                })
                 .filter((block) => block.text);
         },
     },
@@ -38,7 +45,7 @@ Vue.component('lesson-notes', {
         return h(
             'div',
             { class: 'prose' },
-            this.blocks.map((block) => (block.code ? h('pre', [h('code', block.text)]) : h('p', block.text)))
+            this.blocks.map(({ tag, text }) => h(tag, tag === 'pre' ? [h('code', text)] : text))
         );
     },
 });
