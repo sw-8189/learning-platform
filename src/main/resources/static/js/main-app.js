@@ -545,6 +545,9 @@ new Vue({
 
         // 查询课程：注意使用 /api/courses（Controller 的映射）
         async queryCourses() {
+            const request = ++this.courseRequestId;
+            this.rankingBatch = null;
+            this.cardObserver?.disconnect();
             try {
                 const response = await axios.get('/api/courses', {
                     params: {
@@ -556,10 +559,12 @@ new Vue({
                         learningGoal: this.searchLearningGoal || null,
                     },
                 });
+                if (request !== this.courseRequestId) return;
                 this.courses = response.data.records || [];
                 this.courseTotal = response.data.total || 0;
                 return Promise.resolve();
             } catch (error) {
+                if (request !== this.courseRequestId) return;
                 console.error('Failed to query courses:', error);
                 this.courses = [];
                 this.courseTotal = 0;
@@ -920,6 +925,7 @@ new Vue({
             } else {
                 // 从课程中心进入的，返回到课程中心
                 this.activeTab = 'course-center';
+                if (this.courseTab === 'recommended') this.getRecommendedCourses(true);
             }
             this.courseDetail = null;
             this.viewingImage = null; // 确保Close image modal
@@ -1587,25 +1593,6 @@ new Vue({
             }
         },
         // 获取推荐课程
-        async getRecommendedCourses() {
-            try {
-                const response = await axios.get('/api/courses/recommended', {
-                    headers: { Authorization: this.token },
-                    params: {
-                        page: this.page,
-                        size: this.size,
-                    },
-                });
-                this.courses = response.data.records || [];
-                this.courseTotal = response.data.total || 0;
-                return Promise.resolve();
-            } catch (error) {
-                console.error('Failed to load recommended courses:', error);
-                this.courses = [];
-                this.courseTotal = 0;
-                return Promise.reject(error);
-            }
-        },
         // 检查课程是否已加入
         isCourseJoined(courseId) {
             return this.userCourses.some((course) => course.id === courseId);
@@ -1672,7 +1659,7 @@ new Vue({
             this.page = newPage;
             this.jumpPage = newPage;
             if (this.courseTab === 'recommended') {
-                this.getRecommendedCourses();
+                this.getRecommendedCourses(true);
             } else {
                 this.queryCourses();
             }

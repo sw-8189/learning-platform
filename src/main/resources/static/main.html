@@ -1083,7 +1083,14 @@
                     </div>
 
                     <!-- Search Bar -->
-                    <div class="search-bar-container">
+                    <div v-if="courseTab === 'recommended'" class="ranking-status">
+                        <span role="status">{{ rankingMessage }}</span>
+                        <button type="button" @click="getRecommendedCourses()">
+                            <svg aria-hidden="true" width="16" height="16"><use href="/image/icons/learning.svg#rotate-ccw" /></svg>
+                            刷新推荐
+                        </button>
+                    </div>
+                    <div v-else class="search-bar-container">
                         <div class="search-row">
                             <input
                                 type="text"
@@ -1142,7 +1149,8 @@
                             v-for="course in courses"
                             :key="course.id"
                             class="feature-card course-card"
-                            @click="viewCourseDetail(course.id, 'course-center')"
+                            :data-recommendation="course.reason ? course.id : null"
+                            @click="openRecommendation(course)"
                         >
                             <div class="course-image">
                                 <img :src="course.coverUrl || '/image/course/default-cover.png'" alt="课程封面" />
@@ -1151,6 +1159,10 @@
                             <p class="course-description">
                                 {{ translateText(course.description, getCourseSummary(course)) }}
                             </p>
+                            <div v-if="course.reason" class="ranking-reason">
+                                <span>{{ course.reason }}</span>
+                                <button type="button" @click.stop="sendRankingEvent(course.id,'dismiss')">不感兴趣</button>
+                            </div>
                             <!-- Course Tags -->
                             <div class="course-tags" v-if="course.tags">
                                 <span v-for="tag in parseTags(course.tags)" :key="tag" class="course-tag">

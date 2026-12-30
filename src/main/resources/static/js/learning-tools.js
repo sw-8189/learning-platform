@@ -168,6 +168,7 @@ const learningTools = {
             order.url = '';
             order.message = '已确认支付，可在“我的课程”中查看。';
             this.getUserCourses();
+            if (this.courseTab === 'recommended') this.getRecommendedCourses();
         },
     },
 };

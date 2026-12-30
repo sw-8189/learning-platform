@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nchu.learningplatform.mapper.RecommendationMapper">
+    <select id="candidates" resultType="Course">
+        SELECT c.id,c.title,c.description,c.level,c.category,c.cover_url,c.teacher,c.price,c.tags,c.duration,c.rating
+        FROM course c
+        WHERE NOT EXISTS (SELECT 1 FROM user_course uc WHERE uc.course_id=c.id AND uc.user_id=#{user})
+          AND NOT EXISTS (SELECT 1 FROM learning_event e WHERE e.course_id=c.id AND e.user_id=#{user}
+                          AND e.event_type='dismiss')
+        ORDER BY c.id
+    </select>
+    <select id="popularity" resultType="com.nchu.learningplatform.mapper.RecommendationMapper$Joins">
+        SELECT e.course_id,COUNT(DISTINCT e.user_id)
+        FROM learning_event e JOIN recommendation_batch b ON b.id=#{id}
+        WHERE e.event_type='enroll' AND e.occurred_at &lt;= b.as_of
+          AND e.occurred_at >= b.as_of - INTERVAL 30 DAY GROUP BY e.course_id
+    </select>
+    <insert id="batch">
+        INSERT INTO recommendation_batch(id,user_id,as_of,algorithm_version,candidate_version,config_version,revision)
+        VALUES(#{id},#{user},UTC_TIMESTAMP(3),'hybrid-v1','public-unjoined-v1',#{config},#{revision})
+    </insert>
+    <insert id="items">
+        INSERT INTO recommendation_item(batch_id,course_id,rank_no,score,popular,tag_score,behavior_score,reason_type)
+        VALUES
+        <foreach collection="scores" item="s" index="n" separator=",">
+            (#{id},#{s.courseId},#{n}+1,#{s.linked},#{s.popular},#{s.tags},#{s.behavior},#{s.reason})
+        </foreach>
+    </insert>
+    <select id="scores" resultType="com.nchu.learningplatform.service.CourseRanking$Scores">
+        SELECT course_id,popular,tag_score,behavior_score,score,reason_type
+        FROM recommendation_item WHERE batch_id=#{id}
+    </select>
+    <select id="positions" resultType="com.nchu.learningplatform.mapper.RecommendationMapper$Position">
+        SELECT course_id,rank_no,reason_type FROM recommendation_item WHERE batch_id=#{id} ORDER BY rank_no
+    </select>
+    <select id="valid" resultType="boolean">
+        SELECT EXISTS(SELECT 1 FROM recommendation_batch
+            WHERE id=#{id} AND user_id=#{user} AND revision=#{revision} AND as_of >= UTC_TIMESTAMP(3) - INTERVAL 30 MINUTE)
+    </select>
+    <select id="includes" resultType="boolean">
+        SELECT EXISTS(SELECT 1 FROM recommendation_item WHERE batch_id=#{id} AND course_id=#{course})
+    </select>
+    <delete id="invalidate">
+        DELETE FROM recommendation_batch WHERE user_id=#{user}
+    </delete>
+    <delete id="expire">
+        DELETE FROM recommendation_batch WHERE user_id=#{user} AND as_of &lt; UTC_TIMESTAMP(3) - INTERVAL 30 MINUTE
+    </delete>
+</mapper>
