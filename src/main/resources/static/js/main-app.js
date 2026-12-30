@@ -8,7 +8,7 @@ function escapeHtml(value) {
 }
 
 new Vue({
-    mixins: [learningTools],
+    mixins: [learningTools, personalization],
     el: '#app',
     data() {
         return {
@@ -447,6 +447,7 @@ new Vue({
         },
         switchSubTab(subTab) {
             this.activeSubTab = subTab;
+            if (subTab === 'profile-info') this.readProfile();
             this.scrollMainContentToTop();
             // 如果切换到个人中心子项，确保激活个人中心标签并展开模块
             if (
@@ -509,6 +510,7 @@ new Vue({
                     return;
                 }
 
+                this.readProfile();
                 if (location.hash === '#my-courses') this.switchSubTab('profile-course');
 
                 // 保证 editUser 的学习偏好与课程兴趣以数组形式绑定到复选框（若为字符串则切分）
@@ -889,6 +891,11 @@ new Vue({
                 this.chapterList = outline.data;
                 if (response.data) {
                     this.courseDetail = response.data;
+                    if (this.activeTab === 'course-detail') {
+                        axios.post('/api/users/me/views/' + courseId, {}, {
+                            headers: { Authorization: this.token },
+                        }).catch(() => {});
+                    }
                 } else {
                     throw new Error('暂无课程数据');
                 }

@@ -5,6 +5,8 @@ import static com.nchu.learningplatform.service.PaymentException.Reason.*;
 import com.alipay.api.AlipayApiException;
 import com.nchu.learningplatform.entity.CourseOrder;
 import com.nchu.learningplatform.mapper.OrderMapper;
+import com.nchu.learningplatform.mapper.ProfileMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import java.math.BigDecimal;
 import java.util.Map;
 import java.util.UUID;
@@ -18,7 +20,15 @@ public class PaymentService {
     private final TransactionTemplate tx;
     private final AlipaySandbox alipay;
 
+    private final ProfileMapper activity;
+
     public PaymentService(OrderMapper orders, TransactionTemplate tx, AlipaySandbox alipay) {
+        this(orders, tx, alipay, null);
+    }
+
+    @Autowired
+    public PaymentService(OrderMapper orders, TransactionTemplate tx, AlipaySandbox alipay, ProfileMapper activity) {
+        this.activity = activity;
         this.orders = orders;
         this.tx = tx;
         this.alipay = alipay;
@@ -40,7 +50,7 @@ public class PaymentService {
         CourseOrder order = orders.find(number);
         if ("PAID".equals(order.state())) {
             // Explicitly rejoining a purchased course never requires a second payment.
-            orders.enroll(order);
+            tx.executeWithoutResult(status -> enroll(order));
             return new Checkout(number, order.amount(), "PAID", null);
         }
         requireSandbox();
@@ -81,6 +91,13 @@ public class PaymentService {
         return settle(fields.get("out_trade_no"), fields.get("total_amount"), fields.get("trade_no"));
     }
 
+    private void enroll(CourseOrder order) {
+        boolean newEnrollment = activity != null && !activity.enrolled(order.userId(), order.courseId());
+        orders.enroll(order);
+        if (newEnrollment) activity.record(order.userId(), order.courseId(), null,
+            "enroll", 1, UUID.randomUUID().toString(), null);
+    }
+
     private boolean isPaid(String status) {
         return "TRADE_SUCCESS".equals(status) || "TRADE_FINISHED".equals(status);
     }
@@ -94,7 +111,7 @@ public class PaymentService {
                 if (order == null || order.amount().compareTo(new BigDecimal(total)) != 0) return false;
                 if ("PAID".equals(order.state())) return trade.equals(order.tradeNo());
                 int changed = orders.markPaid(number, trade);
-                if (changed == 1) orders.enroll(order);
+                if (changed == 1) enroll(order);
                 return changed == 1 || trade.equals(orders.lockTrade(number));
             })
         );

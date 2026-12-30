@@ -21,9 +21,11 @@ public class TutorService {
     private final KnowledgeSearch search;
     private final TutorClient client;
     private final TutorMapper requests;
+    private final ProfileService profiles;
 
     public TutorReply ask(String token, long course, long chapter, String question, boolean allowCloud) {
         long user = access.signedIn(token);
+        var consent = profiles.consent(user, false);
         long start = System.nanoTime();
         var hits = search.search(course, chapter, user, new KnowledgeQuery(question, "hybrid"));
         String answer = null;
@@ -48,6 +50,7 @@ public class TutorService {
         String refs = hits.stream().map(h -> h.chunkId() + ":" + h.contentVersion()).collect(Collectors.joining(","));
         requests.save(id, user, chapter, status, model, LocalEncoder.VERSION + ":rrf-v1", refs,
             (System.nanoTime() - start) / 1_000_000);
+        profiles.analyze(user, id, question, consent);
         return new TutorReply(id, status, answer, hits);
     }
 
