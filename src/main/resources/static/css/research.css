@@ -1,0 +1,98 @@
+[v-cloak] { display: none; }
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    font: 15px/1.65 "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    color: #172e40;
+    background: #fff;
+}
+header { background: #f3f7f9; border-bottom: 1px solid #dfe7ed; }
+main, nav { width: min(1176px, 94%); margin: auto; }
+nav, .row, form, .tabs, label, button, nav a {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+nav, .row { justify-content: space-between; }
+nav { min-height: 60px; }
+nav svg { width: 18px; height: 18px; }
+main { padding: 26px 0 72px; }
+h1, h2, h3 { line-height: 1.4; margin: 0 0 14px; overflow-wrap: anywhere; }
+h1 { font-size: 25px; }
+h2 { font-size: 19px; }
+h3 { font-size: 16px; margin-top: 22px; }
+a, summary { color: #145f99; cursor: pointer; }
+p, pre { overflow-wrap: anywhere; }
+p { color: #425968; margin: 10px 0 16px; }
+.alert { color: #a33e29; }
+hr { border: 0; border-top: 1px solid #dbe5e9; margin: 24px 0; }
+.tabs { gap: 22px; margin: 4px 0 18px; border-bottom: 1px solid #ccdce5; }
+button, select, input {
+    max-width: 100%;
+    font: inherit;
+    color: inherit;
+    background: #fff;
+    border: 1px solid #b9cbd5;
+    border-radius: 6px;
+    padding: 7px 12px;
+}
+button, label, select, input[type="radio"], input[type="checkbox"] { cursor: pointer; }
+button { justify-content: center; font-weight: 600; }
+button:hover:not(:disabled) { border-color: #156ba7; color: #14578a; background: #eff7fd; }
+button.primary { background: #155f9d; color: white; border-color: #155f9d; }
+button:disabled { opacity: .55; cursor: default; }
+.tabs button { border: 0; border-bottom: 3px solid transparent; padding: 10px 2px; border-radius: 0; }
+.tabs button[aria-pressed="true"] { border-color: #137c68; color: #08725e; }
+input { accent-color: #137c68; }
+input[type="number"] { width: 92px; }
+input.seeds { width: 124px; }
+label, .row > * { min-width: 0; max-width: 100%; }
+label { gap: 6px; }
+.row, form { margin: 20px 0; gap: 12px 20px; }
+.row h2, .row select { flex: 1 1 260px; margin: 0; }
+form { padding-block: 14px; border-bottom: 1px solid #dde7ed; }
+.scroll { overflow-x: auto; margin: 16px 0; }
+table { width: 100%; border-collapse: collapse; white-space: nowrap; font-size: 14px; }
+th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid #e3ebee; font-variant-numeric: tabular-nums; }
+th { color: #365465; background: #f0f5f7; font-weight: 600; }
+.charts, .pair { display: grid; gap: 22px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bar-row, .vote {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 18px minmax(0,1fr) 126px;
+    gap: 9px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    margin: 12px 0;
+}
+.bar-row span { text-align: right; }
+.vote { grid-template-columns: 78px minmax(0,1fr) 82px; font-size: 15px; }
+.track { height: 13px; background: #eef3f5; overflow: hidden; border-radius: 2px; }
+.bar { height: 100%; background: #607587; }
+.B, .TIE { background: #b76a1d; }
+.C { background: #2179bc; }
+.D { background: #0b8971; }
+.pair { grid-template-columns: repeat(2,minmax(0,1fr)); margin-block: 20px; }
+.pair > section { border-top: 2px solid #acc0ce; padding-top: 12px; min-width: 0; }
+.course { display: flex; align-items: flex-start; gap: 12px; padding: 15px 0; border-top: 1px solid #dce6ec; overflow-wrap: anywhere; }
+.course img { width: 28%; aspect-ratio: 16/10; object-fit: cover; border-radius: 4px; }
+.course small { display: block; color: #526d80; margin-top: 4px; }
+.course p, .course b { font-size: 14px; margin-bottom: 0; }
+.course b { color: #107562; }
+.answer, pre { white-space: pre-wrap; }
+pre { padding: 12px; background: #f4f7f9; font-size: 14px; }
+details { margin: 12px 0; }
+@media (max-width: 960px) {
+    .charts { grid-template-columns: minmax(0,1fr); gap: 0; }
+}
+@media (max-width: 700px) {
+    .pair { gap: 12px; }
+    .course { display: block; }
+    .course img { display: block; width: 100%; margin-bottom: 8px; }
+    .tabs { gap: 14px; font-size: 14px; }
+    .row select { flex-basis: 100%; }
+    .pair:has(.answer) { grid-template-columns: minmax(0,1fr); }
+    form label { flex: 1 1 135px; }
+    .course p, .course b { font-size: 13px; }
+}

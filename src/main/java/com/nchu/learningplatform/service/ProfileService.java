@@ -4,6 +4,7 @@ import com.nchu.learningplatform.dto.LearningProfile;
 import com.nchu.learningplatform.mapper.CourseMapper;
 import com.nchu.learningplatform.mapper.ProfileMapper;
 import com.nchu.learningplatform.mapper.UserMapper;
+import com.nchu.learningplatform.mapper.TrialMapper;
 import com.nchu.learningplatform.mapper.RecommendationMapper;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class ProfileService {
     private final ProfileMapper data;
+    private final TrialMapper trials;
     private final RecommendationMapper recommendations;
     private final UserMapper users;
     private final CourseMapper courses;
@@ -41,7 +43,9 @@ public class ProfileService {
 
     @Transactional
     public LearningProfile change(long user, Boolean enabled) {
-        consent(user, true);
+        var original = consent(user, true);
+        if (enabled != null && original.enabled() == enabled) return get(user);
+        if (!Boolean.TRUE.equals(enabled)) trials.invalidate(user);
         data.change(user, enabled);
         recommendations.invalidate(user);
         if (enabled == null) data.clear(user);
@@ -59,6 +63,10 @@ public class ProfileService {
     }
 
     private Map<String, Double> aggregate(List<ProfileMapper.Signal> rows) {
+        return aggregate(rows, halfLifeDays());
+    }
+
+    static Map<String, Double> aggregate(List<ProfileMapper.Signal> rows, int days) {
         var weights = new TreeMap<String, Double>();
         for (var row : rows) {
             // Daily caps prevent refreshing or frequent auto-save from dominating the profile.
@@ -72,7 +80,7 @@ public class ProfileService {
                 default -> 0.2;
             };
             var labels = row.kind().equals("topic") ? Set.of(row.label()) : LearningTopics.extract(row.label());
-            double decay = Math.pow(0.5, Math.max(0, row.age()) / (86400.0 * halfLifeDays()));
+            double decay = Math.pow(0.5, Math.max(0, row.age()) / (86400.0 * days));
             for (String label : labels) weights.merge(label, base * decay / labels.size(), Double::sum);
         }
         weights.values().removeIf(w -> w < 0.001);

@@ -452,6 +452,7 @@
                         </div>
                     </div>
 
+                    <a v-if="trialEligible" href="/trial.html" class="study-reminder">参与课程推荐体验</a>
                     <section class="learning-profile" aria-label="学习画像">
                         <h3>学习画像</h3>
                         <template v-if="portrait">
@@ -1925,6 +1926,7 @@
                     <div class="admin-panel-header">
                         <div class="admin-header-text">
                             <h2>用户管理</h2>
+                            <a v-if="showResearch" href="/research.html">实验工作台</a>
                             <p>查找、筛选和管理用户资料。</p>
                         </div>
                         <div class="admin-actions">

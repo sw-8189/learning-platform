@@ -12,6 +12,8 @@ new Vue({
     el: '#app',
     data() {
         return {
+            trialEligible: false,
+            showResearch: false,
             activeTab: 'profile',
             activeSubTab: 'profile-info',
             user: {},
@@ -506,10 +508,14 @@ new Vue({
                     this.activeTab = 'admin';
                     this.activeSubTab = 'admin-users';
                     this.adminExpanded = true;
+                    axios.get('/api/study-trials/workspace', { headers: { Authorization: this.token } })
+                        .then(({ data }) => { this.showResearch = data === true; }).catch(() => {});
                     if (location.hash === '#admin-courses') this.switchSubTab('admin-courses');
                     return;
                 }
 
+                axios.get('/api/study-trials/eligible', { headers: { Authorization: this.token } })
+                    .then(({ data }) => { this.trialEligible = data === true; }).catch(() => {});
                 this.readProfile();
                 if (location.hash === '#my-courses') this.switchSubTab('profile-course');
 

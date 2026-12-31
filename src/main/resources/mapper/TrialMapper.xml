@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nchu.learningplatform.mapper.TrialMapper">
+    <select id="current" resultType="com.nchu.learningplatform.mapper.TrialMapper$Trial">
+        SELECT trial_code,state,revision,linked_left,snapshot,choice,reason_rating,suggestion
+        FROM blind_trial WHERE user_id=#{user} FOR UPDATE
+    </select>
+    <insert id="begin">
+        INSERT INTO blind_trial(trial_code,user_id,state,revision,linked_left,started_at)
+        VALUES(#{code},#{user},'STARTED',#{revision},#{linkedLeft},UTC_TIMESTAMP(3))
+    </insert>
+    <update id="pair">
+        UPDATE blind_trial SET state=#{state},revision=#{revision},snapshot=#{snapshot},
+            config_version=#{config},paired_at=UTC_TIMESTAMP(3)
+        WHERE user_id=#{user} AND state='STARTED'
+    </update>
+    <update id="choose">
+        UPDATE blind_trial SET choice=#{choice},answered_at=UTC_TIMESTAMP(3)
+        WHERE trial_code=#{code} AND user_id=#{user} AND choice IS NULL AND state IN ('PAIRED','SAME')
+    </update>
+    <update id="feedback">
+        UPDATE blind_trial SET reason_rating=#{rating},suggestion=#{suggestion}
+        WHERE user_id=#{user} AND trial_code=#{code} AND choice IS NOT NULL AND reason_rating IS NULL
+    </update>
+    <update id="invalidate">
+        UPDATE blind_trial SET snapshot=NULL, paired_at=COALESCE(paired_at,UTC_TIMESTAMP(3)),
+            state=IF(choice IS NULL,'WITHDRAWN',state)
+        WHERE user_id=#{user} AND state IN ('PAIRED','SAME','STARTED')
+    </update>
+    <update id="removeCourse">
+        UPDATE blind_trial SET snapshot=NULL,state=IF(choice IS NULL,'WITHDRAWN',state)
+        WHERE JSON_CONTAINS(JSON_EXTRACT(snapshot,'$.left[*].id'),CAST(#{course} AS JSON))
+           OR JSON_CONTAINS(JSON_EXTRACT(snapshot,'$.right[*].id'),CAST(#{course} AS JSON))
+    </update>
+    <select id="topics" resultType="com.nchu.learningplatform.mapper.ProfileMapper$Signal">
+        SELECT q.topic,'topic',LEAST(SUM(q.weight),2),TIMESTAMPDIFF(SECOND,MAX(q.occurred_at),UTC_TIMESTAMP(3))
+        FROM question_topic q JOIN blind_trial b ON b.user_id=q.user_id
+        JOIN tutor_request t ON t.id=q.request_id AND t.user_id=q.user_id
+        WHERE q.user_id=#{user} AND b.state='STARTED' AND t.created_at >= b.started_at
+        GROUP BY q.topic,DATE(q.occurred_at) ORDER BY q.topic,DATE(q.occurred_at)
+    </select>
+    <select id="hasCitation" resultType="boolean">
+        SELECT EXISTS(SELECT 1 FROM trial_citation_rating r JOIN tutor_request t ON t.id=r.request_id
+            JOIN blind_trial b ON b.user_id=t.user_id
+            WHERE r.request_id=#{request} AND t.user_id=#{user} AND b.state='STARTED')
+    </select>
+    <insert id="citation">
+        INSERT INTO trial_citation_rating(request_id,supported)
+        SELECT t.id,#{supported} FROM tutor_request t JOIN blind_trial b ON b.user_id=t.user_id
+        WHERE t.id=#{request} AND t.user_id=#{user} AND t.status='ANSWERED'
+          AND t.created_at >= b.started_at AND b.state='STARTED'
+        ON DUPLICATE KEY UPDATE supported=#{supported}
+    </insert>
+    <select id="tally" resultType="com.nchu.learningplatform.mapper.TrialMapper$Tally">
+        SELECT state,CASE WHEN choice='LEFT' THEN IF(linked_left,'D','C')
+            WHEN choice='RIGHT' THEN IF(linked_left,'C','D') ELSE choice END AS vote,
+            reason_rating,suggestion,COUNT(*) FROM blind_trial GROUP BY state,vote,reason_rating,suggestion
+    </select>
+    <select id="answers" resultType="com.nchu.learningplatform.mapper.TrialMapper$TutorCount">
+        SELECT t.status,t.rating,r.supported,COUNT(*) FROM tutor_request t JOIN blind_trial b ON b.user_id=t.user_id
+        LEFT JOIN trial_citation_rating r ON r.request_id=t.id
+        WHERE t.created_at >= b.started_at AND (b.paired_at IS NULL OR t.created_at &lt;= b.paired_at)
+        GROUP BY t.status,t.rating,r.supported
+    </select>
+</mapper>

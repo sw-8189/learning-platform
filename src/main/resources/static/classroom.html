@@ -131,6 +131,13 @@
                                             </button>
                                             <span v-if="rating!==null">已记录</span>
                                         </div>
+                                        <div v-if="trialActive" class="tutor-vote">
+                                            <button v-for="value in [true,false]" :key="'source'+value" :disabled="ratingBusy"
+                                                @click="rate(value,true)" :aria-pressed="supportRating===value">
+                                                {{ value ? '引用支持回答' : '引用不足' }}
+                                            </button>
+                                            <span v-if="supportRating!==null">已记录</span>
+                                        </div>
                                     </template>
                                     <p v-if="searchNotice">{{ searchNotice }}</p>
                                     <button class="hit" v-for="(hit,n) in hits" :key="hit.chunkId"
