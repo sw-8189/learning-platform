@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>实验工作台 · 智慧学习平台</title>
+    <link rel="stylesheet" href="/css/research.css">
+    <script defer src="/js/vendor/vue-2.6.14.min.js"></script>
+    <script defer src="/js/research-api.js"></script>
+    <script defer src="/js/research.js"></script>
+</head>
+<body>
+    <header><nav><a href="/main.html"><svg aria-hidden="true"><use href="/image/icons/learning.svg#arrow-left"/></svg>学习空间</a><b>智慧学习平台</b></nav></header>
+    <main id="app" v-cloak>
+        <h1>实验工作台</h1>
+        <p v-if="error" class="alert" role="alert">{{ error }}</p>
+        <p v-if="!ready && !error">正在加载研究环境…</p>
+        <template v-if="ready">
+            <div class="tabs">
+                <button v-for="(name,i) in tabs" :aria-pressed="tab===i" @click="tab=i;error=''">{{ name }}</button>
+            </div>
+            <section v-show="tab===0">
+                <form @submit.prevent="simulate">
+                    <label>模拟人数<input type="number" required min="4" max="2000" v-model.number="config.users"></label>
+                    <label>随机种子<input class="seeds" required v-model.trim="seeds"></label>
+                    <label>半衰期<select v-model.number="config.halfLife"><option v-for="n in [7,14,30]" :value="n">{{ n }} 天</option></select></label>
+                    <label>主题权重<input type="number" min="0" max="1" step="0.01" required v-model.number="config.lambda"></label>
+                    <label>时间段<select v-model="config.split"><option value="validation">验证段</option><option value="final">最终评估段</option></select></label>
+                    <button class="primary" :disabled="busy">{{ busy ? '处理中…' : '运行模拟' }}</button>
+                </form>
+                <template v-if="report">
+                    <div class="row">
+                        <h2>{{ report.cutoff===30 ? '验证段' : '最终评估段' }} · 前五名推荐</h2>
+                        <select v-model="scope" aria-label="样本范围"><option v-for="name in scopes">{{ name }}</option></select>
+                        <button @click="exportSimulation">导出明细</button>
+                    </div>
+                    <p>每个种子 {{ report.config.users }} 人 · 半衰期 {{ report.config.halfLife }} 天 · 权重 {{ report.config.lambda }} · 可提取主题 {{ topicCount }} / {{ report.config.users * report.config.seeds.length }} 人次</p>
+                    <p>当前范围 {{ sampleCount }} 人次 · 均值 ± 种子间总体标准差</p>
+                    <div class="charts">
+                        <div v-for="(name,key) in measures">
+                            <h3>{{ name }}</h3>
+                            <div class="bar-row" v-for="a in algorithms">
+                                <b>{{ a }}</b><div class="track"><div :class="'bar '+a" :style="{width:pct(stat(a,key).mean)}"></div></div>
+                                <span>{{ pct(stat(a,key).mean) }} ± {{ pct(stat(a,key).sd) }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="scroll">
+                        <table><thead><tr><th>随机种子</th><th>算法</th><th>命中 / 样本</th><th>NDCG@5</th><th>命中率</th><th>覆盖课程 / 候选</th><th>历史事件</th></tr></thead>
+                            <tbody><tr v-for="m in metrics">
+                                <td>{{ m.seed }}</td><td>{{ labels[m.algorithm] }}</td><td>{{ m.hits }} / {{ m.samples }}</td>
+                                <td>{{ m.ndcg.toFixed(4) }}</td><td>{{ pct(m.hitRate) }}</td>
+                                <td>{{ m.uniqueCourses }} / {{ m.eligibleCourses }}</td><td>{{ report.events[m.seed] }}</td>
+                            </tr></tbody>
+                        </table>
+                    </div>
+                    <details><summary>全部范围未命中记录 · {{ report.failures.length }} 条</summary>
+                        <p v-for="f in report.failures.slice(0,12)">种子 {{ f.seed }} · {{ f.scenario }} #{{ f.sample }} · {{ f.algorithm }} 组目标 {{ f.target }}，前五名 {{ f.top.join('、') }}</p>
+                    </details>
+                </template>
+                <p v-else>暂无模拟结果。</p>
+            </section>
+            <section v-show="tab===1">
+                <div class="row">
+                    <h2>问答对照 · {{ Object.keys(results).length }} / {{ bank.questions.length }} 题</h2>
+                    <button @click="exportQA" :disabled="!Object.keys(results).length">导出评分</button>
+                    <button @click="clearQA" :disabled="busy || !Object.keys(results).length">清空本轮</button>
+                </div>
+                <p>{{ bank.enabled ? '模型：'+bank.model : '云端评测未启用，仅可查看题集和参考依据。' }}</p>
+                <div class="scroll"><table><thead><tr><th>组别</th><th>有依据答对</th><th>正确拒答</th><th>引用支持</th><th>应引未引</th><th>服务失败</th><th>调用尝试</th><th>平均耗时</th><th>待判题</th></tr></thead>
+                    <tbody><tr v-for="m in qaStats">
+                        <td>{{ m.name }}</td><td>{{ ratio(m.correct,m.positive) }}</td><td>{{ ratio(m.refused,m.negative) }}</td>
+                        <td>{{ m.key==='rag' ? ratio(m.support,m.refs) : '不适用' }}</td>
+                        <td>{{ m.key==='rag' ? m.missing : '不适用' }}</td><td>{{ m.failed }}</td><td>{{ m.calls }}</td><td>{{ m.time }}</td><td>{{ m.pending }}</td>
+                    </tr></tbody>
+                </table></div>
+                <div class="row">
+                    <select v-model="qid" aria-label="评测题目">
+                        <option v-for="q in bank.questions" :value="q.id">{{ results[q.id] ? '已运行' : '待运行' }} · {{ q.id }} · {{ q.course }} · {{ q.question }}</option>
+                    </select>
+                    <button class="primary" :disabled="!bank.enabled || busy || !!current" @click="runQA(false)">运行本题</button>
+                    <button :disabled="!bank.enabled || busy || Object.keys(results).length===bank.questions.length" @click="runQA(true)">运行剩余题目</button>
+                    <button v-if="running" @click="stop=true">本题后暂停</button>
+                </div>
+                <h3>{{ question.question }}</h3>
+                <p>{{ question.chapter ? question.chapter+' · '+question.section : '资料未覆盖' }}：{{ question.reference }}</p>
+                <div class="pair" v-if="current">
+                    <section v-for="(name,key) in arms">
+                        <h3>{{ name }} · {{ states[current[key].status] }}</h3>
+                        <p class="answer">{{ current[key].answer }}</p>
+                        <label v-if="current[key].status==='ANSWERED'">人工判定
+                            <select v-model="current[key].grade" @change="persist">
+                                <option value="">待判定</option>
+                                <option value="pass">{{ question.chapter ? '回答正确' : '正确拒答' }}</option>
+                                <option value="fail">回答不符合依据</option>
+                            </select>
+                        </label>
+                        <details v-for="(source,n) in current[key].sources">
+                            <summary>[{{ n+1 }}] {{ source.title }} · 第 {{ source.ordinal }} 段</summary>
+                            <pre>{{ source.text }}</pre>
+                        </details>
+                        <label v-for="ref in current[key].checks">引用 [{{ ref.number }}]
+                            <select v-model="ref.grade" :disabled="!ref.valid" @change="persist">
+                                <option value="">待判定</option><option value="pass">支持</option><option value="fail">不支持</option>
+                            </select>
+                        </label>
+                    </section>
+                </div>
+            </section>
+            <section v-if="tab===2">
+                <div class="row"><h2>真人配对盲评</h2><button @click="summary" :disabled="busy">刷新票数</button>
+                    <button @click="exportTrials">导出汇总</button>
+                </div>
+                <p>实际参与 {{ total }} 人 · 有效配对 {{ valid }} 人 · 未投票 {{ unfinished }} 人</p>
+                <div class="vote" v-for="(label,key) in voteNames">
+                    <span>{{ label }}</span><div class="track"><div :class="'bar '+key" :style="{width:valid ? pct(votes[key]/valid) : '0%'}"></div></div>
+                    <b>{{ votes[key] }} 票</b>
+                </div>
+                <h3>参与情况</h3>
+                <div class="scroll"><table><thead><tr><th>类别</th><th>参与人数</th><th>已选择</th><th>已评价理由</th><th>平均贴合度（5 分）</th></tr></thead>
+                    <tbody><tr v-for="row in breakdown"><td>{{ row.label }}</td><td>{{ row.count }}</td>
+                        <td>{{ row.answered }}</td><td>{{ row.rated }}</td><td>{{ row.average }}</td></tr></tbody>
+                </table></div>
+                <h3>助教体验反馈</h3>
+                <p v-if="!counts.tutor.length">暂无助教体验反馈。</p>
+                <p v-for="row in counts.tutor">{{ tutorNames[row.status] }} · {{ row.helpful==null ? '未评价' : row.helpful ? '有帮助' : '没帮助' }}：{{ row.supported==null ? '引用未评价' : row.supported ? '引用支持' : '引用不足' }} · {{ row.total }} 次</p>
+            </section>
+        </template>
+    </main>
+</body>
+</html>

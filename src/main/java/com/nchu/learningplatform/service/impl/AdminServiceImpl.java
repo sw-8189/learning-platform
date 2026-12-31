@@ -10,6 +10,7 @@ import com.nchu.learningplatform.mapper.CourseMapper;
 import com.nchu.learningplatform.mapper.NotificationMapper;
 import com.nchu.learningplatform.mapper.PostMapper;
 import com.nchu.learningplatform.mapper.UserCourseMapper;
+import com.nchu.learningplatform.mapper.TrialMapper;
 import com.nchu.learningplatform.mapper.UserMapper;
 import com.nchu.learningplatform.service.AdminService;
 import com.nchu.learningplatform.service.UploadService;
@@ -25,6 +26,7 @@ import org.springframework.web.multipart.MultipartFile;
 public class AdminServiceImpl implements AdminService {
 
     private final UserMapper userMapper;
+    private final TrialMapper trials;
 
     private final CourseMapper courseMapper;
 
@@ -274,6 +276,7 @@ public class AdminServiceImpl implements AdminService {
         userCourseMapper.deleteByCourseId(id);
 
         // 4. 删除课程
+        trials.removeCourse(id);
         int deleted = courseMapper.deleteById(id);
         if (deleted == 0) {
             throw new RuntimeException("删除课程失败");

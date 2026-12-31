@@ -9,6 +9,7 @@ new Vue({
         return {
             activeTab: 'users',
             token: token,
+            showResearch: false,
             // User Management
             users: [],
             userPage: 1,
@@ -83,7 +84,10 @@ new Vue({
                 if (response.data.role !== 'ADMIN') {
                     alert('你没有管理员权限');
                     window.location.href = 'main.html';
+                    return;
                 }
+                axios.get('/api/study-trials/workspace', { headers: { Authorization: this.token } })
+                    .then(({ data }) => { this.showResearch = data === true; }).catch(() => {});
             } catch (error) {
                 console.error('Permission verification failed:', error);
                 window.location.href = 'login.html';

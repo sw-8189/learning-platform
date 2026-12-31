@@ -33,9 +33,7 @@ public final class CourseRanking {
             double mixed = signals == 0 ? popular : (tags + recent) / signals;
             double score = linked ? (mixed + lambda * topic) / (1 + lambda) : mixed;
             String reason;
-            if (linked && lambda * topic > mixedContribution(tags, recent, popular, signals)) {
-                reason = "与你的提问主题相关：" + best(c.labels(), questions);
-            } else if (recent > tags) {
+            if (recent > tags) {
                 reason = "延续近期学习方向：" + best(c.labels(), profile.recent());
             } else if (tags > 0) {
                 reason = "符合你的学习偏好与兴趣";
@@ -44,10 +42,25 @@ public final class CourseRanking {
             } else {
                 reason = "探索其他学习方向";
             }
+            if (linked && lambda * topic > mixedContribution(tags, recent, popular, signals)) {
+                reason = "与你的提问主题相关：" + best(c.labels(), questions);
+            }
             result.add(new Scores(c.id(), popular, tags, mixed, score, reason));
         }
         result.sort(Comparator.comparingDouble(Scores::linked).reversed().thenComparingLong(Scores::courseId));
         return result;
+    }
+
+    public static List<Scores> top(List<Scores> rows, String group) {
+        java.util.function.ToDoubleFunction<Scores> key = switch (group) {
+            case "A" -> Scores::popular;
+            case "B" -> Scores::tags;
+            case "C" -> Scores::behavior;
+            case "D" -> Scores::linked;
+            default -> throw new IllegalArgumentException("未知排序组");
+        };
+        return rows.stream().sorted(Comparator.comparingDouble(key).reversed()
+            .thenComparingLong(Scores::courseId)).limit(5).toList();
     }
 
     private static double mixedContribution(double tags, double recent, double popular, int count) {

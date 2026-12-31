@@ -67,6 +67,11 @@ public class KnowledgeSearch {
         }
         if (!chapters.available(courseId, chapterId, userId)) throw new SecurityException("无权访问该章节");
         var candidates = knowledge.readable(courseId, userId, LocalEncoder.VERSION, null);
+        return rank(question, mode, candidates).stream().map(k -> citation(courseId, k.getId(), userId)).toList();
+    }
+
+    // Research uses only the bundled original lessons; live candidates must pass readable() above.
+    List<KnowledgeChunk> rank(String question, String mode, List<KnowledgeChunk> candidates) {
         if (candidates.isEmpty()) throw new IllegalStateException("本课程讲义索引暂不可用");
         var query = terms(question);
         float[] vector;
@@ -92,7 +97,7 @@ public class KnowledgeSearch {
             .filter(e -> e.getValue() >= floor)
             .sorted(Map.Entry.<KnowledgeChunk, Double>comparingByValue().reversed())
             .map(Map.Entry::getKey).filter(k -> seen.add(k.getBody().replaceAll("\\s+", "")))
-            .limit(3).map(k -> citation(courseId, k.getId(), userId)).toList();
+            .limit(3).toList();
     }
 
     public KnowledgeHit citation(long courseId, long chunkId, long userId) {

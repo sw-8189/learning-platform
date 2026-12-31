@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nchu.learningplatform.mapper.ExperimentMapper">
+    <select id="catalog" resultType="Course">
+        SELECT id,title,category,tags,description FROM course ORDER BY id
+    </select>
+    <select id="recent" resultType="com.nchu.learningplatform.mapper.RecommendationMapper$Joins">
+        SELECT course_id,COUNT(DISTINCT user_id) FROM learning_event
+        WHERE event_type='enroll' AND occurred_at BETWEEN UTC_TIMESTAMP(3) - INTERVAL 30 DAY AND UTC_TIMESTAMP(3)
+        GROUP BY course_id
+    </select>
+</mapper>

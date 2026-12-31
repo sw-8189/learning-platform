@@ -14,6 +14,8 @@ new Vue({
             allowCloud: false,
             reply: null,
             rating: null,
+            trialActive: false,
+            supportRating: null,
             ratingBusy: false,
             searching: false,
             searched: false,
@@ -69,6 +71,9 @@ new Vue({
         onLoaded() {
             if (!this.chapters.length) return;
             courseRequest('/knowledge').then((result) => { this.searchEnabled = result.enabled; this.cloud = result.cloud; }).catch(() => {});
+            courseRequest('/study-trials/eligible').then(async eligible => {
+                if (eligible) this.trialActive = (await courseRequest('/study-trials')).state === 'STARTED';
+            }).catch(() => {});
             const target = Number(courseParams.get('chapter'));
             const selected = this.chapters.findIndex((item) => item.id === target);
             // 按稳定的章节编号恢复位置；目录重新排序或章节下架后不使用旧下标。
@@ -81,18 +86,22 @@ new Vue({
         closeMatches() {
             this.reply = null;
             this.rating = null;
+            this.supportRating = null;
             this.searched = false;
             this.hits = [];
             this.searchNotice = '';
         },
-        async rate(helpful) {
+        async rate(helpful, citation = false) {
             if (this.ratingBusy || !this.reply) return;
             const request = this.reply;
             this.ratingBusy = true;
             try {
-                await courseRequest('/tutor/requests/' + request.requestId + '/feedback', 'PUT', { helpful });
+                if (citation) {
+                    await courseRequest('/study-trials/citations/' + request.requestId, 'PUT', { supported: helpful });
+                } else await courseRequest('/tutor/requests/' + request.requestId + '/feedback', 'PUT', { helpful });
                 if (this.reply === request) {
-                    this.rating = helpful;
+                    if (citation) this.supportRating = helpful;
+                    else this.rating = helpful;
                     this.searchNotice = '';
                 }
             } catch {

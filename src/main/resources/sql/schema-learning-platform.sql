@@ -173,6 +173,29 @@ CREATE TABLE IF NOT EXISTS recommendation_item (
     FOREIGN KEY (course_id) REFERENCES course(id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS blind_trial (
+    trial_code CHAR(36) PRIMARY KEY,
+    user_id BIGINT NOT NULL UNIQUE,
+    state VARCHAR(24) NOT NULL,
+    revision BIGINT NOT NULL,
+    linked_left BOOLEAN NOT NULL,
+    snapshot JSON,
+    config_version VARCHAR(120),
+    choice VARCHAR(12),
+    reason_rating TINYINT,
+    suggestion VARCHAR(32),
+    started_at DATETIME(3) NOT NULL,
+    paired_at DATETIME(3),
+    answered_at DATETIME(3),
+    FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS trial_citation_rating (
+    request_id CHAR(36) PRIMARY KEY,
+    supported BOOLEAN NOT NULL,
+    FOREIGN KEY (request_id) REFERENCES tutor_request(id) ON DELETE CASCADE
+);
+
 -- A separate marker keeps deliberately emptied courses empty on restart.
 CREATE TABLE IF NOT EXISTS chapter_import (
     course_id BIGINT PRIMARY KEY,

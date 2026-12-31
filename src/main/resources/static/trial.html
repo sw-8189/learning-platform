@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>课程推荐体验 · 智慧学习平台</title>
+    <link rel="stylesheet" href="/css/research.css">
+    <script defer src="/js/vendor/vue-2.6.14.min.js"></script>
+    <script defer src="/js/research-api.js"></script>
+    <script defer src="/js/trial.js"></script>
+</head>
+<body>
+    <header><nav><a href="/main.html"><svg aria-hidden="true"><use href="/image/icons/learning.svg#arrow-left"/></svg>学习空间</a><b>智慧学习平台</b></nav></header>
+    <main id="app" v-cloak>
+        <h1>课程推荐体验</h1>
+        <p v-if="error" class="alert" role="alert">{{ error }} <button :disabled="busy" @click="refresh">重新加载</button></p>
+        <p v-if="!trial && busy">正在加载体验记录…</p>
+        <template v-if="trial">
+            <section v-if="trial.state==='INVITED'">
+                <h2>自愿参加 · 约 15 分钟</h2>
+                <p>本次毕业设计研究将记录体验编号、助教评价、推荐选择与理由评分。研究报告仅使用汇总数据。提问主题分析需要单独授权，不参加不影响正常学习。</p>
+                <button class="primary" :disabled="busy" @click="begin">同意并开始体验</button>
+            </section>
+            <section v-else-if="trial.state==='STARTED'">
+                <h2>学习与提问</h2>
+                <label v-if="profile"><input type="checkbox" :checked="profile.enabled" :disabled="busy"
+                    @change="consent">允许在本地提取新提问的主题，用于课程推荐</label>
+                <p>关闭授权会终止未完成的配对。未授权仍可使用助教。</p>
+                <a href="/main.html#my-courses" target="_blank" rel="noopener">打开我的课程</a>
+                <hr>
+                <h2>推荐比较</h2>
+                <p>准备好后生成一次推荐。未授权或没有可用主题将单独记录，不参与有效配对。</p>
+                <button class="primary" :disabled="busy || !profile" @click="pair">结束学习并进入比较</button>
+            </section>
+            <template v-else-if="trial.pair">
+                <p v-if="!trial.choice">哪组新课更符合你现在的学习需要？</p>
+                <p v-else role="status">已提交：{{ options[trial.choice] }}</p>
+                <div class="pair">
+                    <section v-for="side in ['left','right']" :key="side">
+                        <h2>{{ side==='left' ? '左侧' : '右侧' }}</h2>
+                        <article class="course" v-for="c in trial.pair[side]" :key="c.id">
+                            <img v-if="c.cover" :src="c.cover" alt="">
+                            <div><strong>{{ c.title }}</strong>
+                                <small>{{ c.level }} · {{ c.category }} · {{ c.price ? '￥'+c.price : '免费' }}</small>
+                                <p>{{ c.description }}</p><b v-if="c.reason">{{ c.reason }}</b>
+                            </div>
+                        </article>
+                    </section>
+                </div>
+                <form v-if="!trial.choice" @submit.prevent="vote">
+                    <label v-for="(name,key) in options" :key="key"><input type="radio" v-model="choice" :value="key">{{ name }}</label>
+                    <button class="primary" :disabled="!choice || busy">确认选择</button>
+                </form>
+                <form v-else-if="!trial.rating" @submit.prevent="rate">
+                    <label>推荐理由贴合度
+                        <select v-model.number="rating" required>
+                            <option value="" disabled>请选择</option>
+                            <option v-for="n in 5" :value="n">{{ n }} 分</option>
+                        </select>
+                    </label>
+                    <label>主要感受
+                        <select v-model="suggestion" required>
+                            <option value="" disabled>请选择</option>
+                            <option v-for="item in suggestions">{{ item }}</option>
+                        </select>
+                    </label>
+                    <button class="primary" :disabled="busy">提交评价</button>
+                </form>
+                <p v-else>评价已记录：{{ trial.rating }} 分 · {{ trial.suggestion }}。感谢参与。</p>
+            </template>
+            <section v-else><h2>体验已结束</h2><p>{{ states[trial.state] }}</p></section>
+        </template>
+    </main>
+</body>
+</html>

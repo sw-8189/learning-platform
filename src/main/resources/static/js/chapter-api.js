@@ -7,7 +7,7 @@ const courseToken = localStorage.getItem('token');
 async function courseRequest(path, method = 'GET', data, keepalive = false) {
     if (!courseToken) throw Object.assign(new Error('请先登录'), { status: 401 });
     if (!Number.isSafeInteger(courseId) || courseId < 1) throw new Error('课程编号无效');
-    const response = await fetch((path.startsWith('/admin/') || path.startsWith('/tutor/')) ? '/api' + path : courseRoot + path, {
+    const response = await fetch((path.startsWith('/admin/') || path.startsWith('/tutor/') || path.startsWith('/study-trials')) ? '/api' + path : courseRoot + path, {
         method,
         keepalive,
         headers: { Authorization: courseToken, 'Content-Type': 'application/json' },
@@ -19,7 +19,7 @@ async function courseRequest(path, method = 'GET', data, keepalive = false) {
         const message = response.status === 401 ? '登录已失效，请重新登录' : result?.message || '请求失败，请稍后重试';
         throw Object.assign(new Error(message), { status: response.status });
     }
-    if (!result) throw new Error('未找到课程');
+    if (result === null) throw new Error('未找到课程');
     return result;
 }
 
