@@ -54,15 +54,9 @@ const validators = {
     },
 };
 
-// ================== 首页 ==================
-(function initHome() {
-    const startBtn = document.getElementById('startLearningBtn');
-    if (startBtn) {
-        startBtn.addEventListener('click', () => {
-            window.location.href = 'login.html';
-        });
-    }
-})();
+// 登录态只决定首页入口；实际访问权限仍由服务端验证。
+const studyEntry = document.getElementById('startLearningBtn');
+if (studyEntry && localStorage.getItem('token')) studyEntry.href = '/main.html';
 
 // ================== 全局图片容错处理（扫描 data-fallback 属性并统一处理） ==================
 (function attachGlobalImageFallbacks() {

@@ -1,11 +1,11 @@
 package com.nchu.learningplatform.controller;
 
+import com.nchu.learningplatform.dto.CourseScore;
 import com.nchu.learningplatform.dto.RecommendedPage;
 import com.nchu.learningplatform.service.ChapterAccess;
 import com.nchu.learningplatform.service.RecommendationService;
 import java.util.Map;
 import java.util.List;
-import com.nchu.learningplatform.service.CourseRanking.Scores;
 import java.util.NoSuchElementException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -28,7 +28,7 @@ public class RecommendationController {
     }
 
     @GetMapping("/recommendations/{batchId}/comparison")
-    public Map<String, List<Scores>> comparison(@RequestHeader(value="Authorization", required=false) String token,
+    public Map<String, List<CourseScore>> comparison(@RequestHeader(value="Authorization", required=false) String token,
                                                 @PathVariable String batchId) {
         return recommendations.compare(access.signedIn(token), batchId);
     }

@@ -1,0 +1,933 @@
+/* 私信对话框样式（固定尺寸，更接近真实聊天窗口） */
+.message-modal {
+    width: 1000px;
+    height: 700px;
+    max-width: 90vw;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.4);
+}
+
+.message-header {
+    padding: 1.4rem 1.8rem;
+    border-bottom: 1px solid #edf2f7;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    background: linear-gradient(135deg, rgba(49, 130, 206, 0.08) 0%, rgba(99, 179, 237, 0.02) 100%);
+}
+
+.message-user-info {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+}
+
+.message-user-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #e2e8f0;
+}
+
+.message-user-name {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #1a202c;
+}
+
+.message-user-status {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #48bb78;
+}
+
+.message-close-btn {
+    background: transparent;
+    border: none;
+    color: #718096;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+    transition: all 0.2s;
+}
+
+.message-close-btn:hover {
+    background: #edf2f7;
+    color: #2d3748;
+}
+
+.message-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 2rem 2.5rem;
+    min-height: 0;
+    /* 高度由 .message-modal 控制，主体内容可滚动查看历史消息 */
+    background: linear-gradient(180deg, #f7fafc 0%, #edf2f7 100%);
+    position: relative;
+    /* 确保消息区域可以滚动，但输入框固定在底部 */
+    margin-bottom: 0;
+}
+
+.message-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.message-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.message-body::-webkit-scrollbar-thumb {
+    background: #cbd5e0;
+    border-radius: 3px;
+}
+
+.message-body::-webkit-scrollbar-thumb:hover {
+    background: #a0aec0;
+}
+
+.message-loading,
+.message-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 220px;
+    color: #718096;
+}
+
+.messages-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+}
+
+.message-item {
+    display: flex;
+    max-width: 65%;
+    margin-bottom: 0.5rem;
+}
+
+.message-item.message-sent {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+}
+
+.message-item.message-received {
+    align-self: flex-start;
+}
+
+.message-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.message-item.message-sent .message-content {
+    align-items: flex-end;
+}
+
+.message-item.message-received .message-content {
+    align-items: flex-start;
+}
+
+.message-text {
+    margin: 0;
+    padding: 0.9rem 1.2rem;
+    border-radius: 1.2rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    word-wrap: break-word;
+    white-space: pre-wrap;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.message-item.message-sent .message-text {
+    background: linear-gradient(135deg, #3182ce 0%, #4299e1 100%);
+    color: white;
+    border-bottom-right-radius: 0.3rem;
+    box-shadow: 0 2px 8px rgba(49, 130, 206, 0.25);
+}
+
+.message-item.message-received .message-text {
+    background: white;
+    color: #1a202c;
+    border: 1px solid #e2e8f0;
+    border-bottom-left-radius: 0.3rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.message-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 0.5rem;
+}
+
+.message-time {
+    font-size: 0.75rem;
+    color: #a0aec0;
+}
+
+.message-read-status {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 0.25rem;
+}
+
+.message-item.message-sent .message-meta {
+    justify-content: flex-end;
+}
+
+.message-item.message-received .message-meta {
+    justify-content: flex-start;
+}
+
+.read-icon {
+    opacity: 0.8;
+}
+
+.unread-icon {
+    opacity: 0.5;
+}
+
+.message-footer {
+    padding: 1.2rem 2rem;
+    border-top: 1px solid #edf2f7;
+    display: flex;
+    gap: 1rem;
+    align-items: flex-end;
+    flex-shrink: 0;
+    background: white;
+    position: relative;
+    z-index: 10;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.message-input {
+    flex: 1;
+    padding: 0.9rem 1.1rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.9rem;
+    font-size: 0.96rem;
+    font-family: inherit;
+    resize: none;
+    outline: none;
+    transition: all 0.2s;
+    max-height: 120px;
+}
+
+.message-input:focus {
+    border-color: #3182ce;
+    box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+}
+
+.message-send-btn {
+    padding: 0.75rem 1.5rem;
+    background: linear-gradient(135deg, #3182ce 0%, #63b3ed 100%);
+    color: white;
+    border: none;
+    border-radius: 0.75rem;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.message-send-btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, #2b6cb0 0%, #3182ce 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(49, 130, 206, 0.3);
+}
+
+.message-send-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* 私信对话框左右分栏布局 */
+.message-layout {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    height: 100%;
+    gap: 0;
+}
+
+.message-main {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    position: relative;
+}
+
+/* message-header, message-body, message-footer 的 flex 属性已在各自定义中设置 */
+
+.message-sidebar {
+    border-right: 1px solid #e2e8f0;
+    background: linear-gradient(180deg, #f7fafc, #edf2f7);
+    display: flex;
+    flex-direction: column;
+}
+
+.message-sidebar-header {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.message-sidebar-header h3 {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #2d3748;
+}
+
+.message-sidebar-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 0.5rem 0.75rem;
+}
+
+.message-conversation-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.message-conversation-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 0.55rem;
+    border-radius: 0.75rem;
+    cursor: pointer;
+    transition:
+        background 0.15s ease,
+        transform 0.1s ease;
+}
+
+.message-conversation-item:hover {
+    background: rgba(226, 232, 240, 0.9);
+    transform: translateY(-1px);
+}
+
+.message-conversation-item.active {
+    background: linear-gradient(135deg, rgba(49, 130, 206, 0.12), rgba(99, 179, 237, 0.08));
+    box-shadow: 0 4px 10px rgba(49, 130, 206, 0.18);
+}
+
+.message-conversation-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 1px solid #e2e8f0;
+}
+
+.message-conversation-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.message-conversation-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem;
+}
+
+.message-conversation-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #2d3748;
+}
+
+.message-conversation-time {
+    font-size: 0.75rem;
+    color: #a0aec0;
+    white-space: nowrap;
+}
+
+.message-conversation-preview {
+    font-size: 0.8rem;
+    color: #718096;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.message-conversation-unread {
+    min-width: 22px;
+    padding: 0 0.35rem;
+    height: 20px;
+    border-radius: 999px;
+    background: #e53e3e;
+    color: white;
+    font-size: 0.7rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+}
+/* 消息中心样式 */
+.messages-center-header {
+    margin-bottom: 1.5rem;
+}
+
+.messages-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.messages-tab {
+    padding: 0.75rem 1.5rem;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: #718096;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    margin-bottom: -2px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.messages-tab:hover {
+    color: #3182ce;
+}
+
+.messages-tab.active {
+    color: #3182ce;
+    border-bottom-color: #3182ce;
+}
+
+.tab-badge {
+    background: #e53e3e;
+    color: white;
+    font-size: 0.75rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 10px;
+    font-weight: 600;
+    min-width: 20px;
+    text-align: center;
+}
+
+.message-badge {
+    background: #e53e3e;
+    color: white;
+    font-size: 0.7rem;
+    padding: 0.1rem 0.4rem;
+    border-radius: 10px;
+    font-weight: 600;
+    margin-left: auto;
+}
+
+.messages-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.messages-actions {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: flex-end;
+}
+
+.notifications-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.notification-item-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+}
+
+.notification-item-card:hover {
+    background: #f7fafc;
+    border-color: #cbd5e0;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.notification-item-card.unread {
+    background: linear-gradient(135deg, rgba(49, 130, 206, 0.05) 0%, rgba(99, 179, 237, 0.02) 100%);
+    border-color: #63b3ed;
+}
+
+.notification-item-card .notification-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.notification-item-card .notification-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.notification-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.notification-type-badge {
+    font-size: 0.7rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.notification-type-badge.type-like {
+    background: rgba(239, 68, 68, 0.1);
+    color: #dc2626;
+}
+
+.notification-type-badge.type-comment,
+.notification-type-badge.type-reply {
+    background: rgba(59, 130, 246, 0.1);
+    color: #2563eb;
+}
+
+.notification-type-badge.type-follow {
+    background: rgba(16, 185, 129, 0.1);
+    color: #059669;
+}
+
+.notification-type-badge.type-best_answer {
+    background: rgba(245, 158, 11, 0.1);
+    color: #d97706;
+}
+
+.notification-type-badge.type-announcement {
+    background: rgba(139, 92, 246, 0.1);
+    color: #7c3aed;
+}
+
+.notification-type-badge.type-default {
+    background: rgba(107, 114, 128, 0.1);
+    color: #4b5563;
+}
+
+.notification-username {
+    font-weight: 600;
+    color: #1a202c;
+    font-size: 0.95rem;
+}
+
+.notification-time {
+    font-size: 0.85rem;
+    color: #a0aec0;
+}
+
+.notification-text {
+    margin: 0;
+    color: #4a5568;
+    line-height: 1.5;
+    word-wrap: break-word;
+}
+
+.unread-dot {
+    width: 10px;
+    height: 10px;
+    background: #3182ce;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 0.5rem;
+}
+
+.messages-search-section {
+    margin-bottom: 2rem;
+}
+
+.search-user-box {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.search-results {
+    margin-top: 1rem;
+    padding: 1rem;
+    background: #f7fafc;
+    border-radius: 0.75rem;
+    border: 1px solid #e2e8f0;
+}
+
+.search-results-title {
+    font-weight: 600;
+    color: #1a202c;
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+}
+
+.user-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.user-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    border-radius: 0.75rem;
+    transition: background 0.2s;
+    cursor: default;
+}
+
+.user-item:hover {
+    background: rgba(49, 130, 206, 0.05);
+}
+
+.message-user-btn {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    white-space: nowrap;
+}
+
+.user-item-old {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    background: white;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.user-item:hover {
+    background: #edf2f7;
+    transform: translateX(4px);
+}
+
+.user-item .user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.user-name {
+    font-weight: 600;
+    color: #1a202c;
+    font-size: 0.95rem;
+}
+
+.user-email {
+    font-size: 0.85rem;
+    color: #718096;
+}
+
+.conversations-section {
+    margin-top: 1.5rem;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.section-header h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1a202c;
+}
+
+.conversations-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.conversation-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+}
+
+.conversation-item:hover {
+    background: #f7fafc;
+    border-color: #cbd5e0;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.conversation-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.conversation-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.conversation-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.conversation-name {
+    font-weight: 600;
+    color: #1a202c;
+    font-size: 0.95rem;
+}
+
+.conversation-time {
+    font-size: 0.85rem;
+    color: #a0aec0;
+}
+
+.conversation-preview {
+    margin: 0;
+    color: #4a5568;
+    line-height: 1.5;
+    word-wrap: break-word;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.conversation-unread-badge {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    background: #e53e3e;
+    color: white;
+    font-size: 0.75rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 12px;
+    font-weight: 600;
+    min-width: 20px;
+    text-align: center;
+}
+
+.ghost-btn.small {
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+}
+
+.ghost-btn.extra-small {
+    padding: 0.35rem 0.8rem;
+    font-size: 0.8rem;
+}
+
+.primary-btn.extra-small {
+    padding: 0.35rem 0.8rem;
+    font-size: 0.8rem;
+}
+
+.ghost-btn.extra-small {
+    padding: 0.35rem 0.8rem;
+    font-size: 0.8rem;
+}
+
+.primary-btn.extra-small {
+    padding: 0.35rem 0.8rem;
+    font-size: 0.8rem;
+}
+
+.message-badge {
+    background: #e53e3e;
+    color: white;
+    font-size: 0.7rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 10px;
+    font-weight: 600;
+    margin-left: auto;
+    min-width: 18px;
+    text-align: center;
+    line-height: 1.2;
+}
+
+/* 通知面板样式 */
+.notification-panel {
+    position: fixed;
+    top: 80px;
+    right: 20px;
+    width: 380px;
+    max-height: 600px;
+    background: white;
+    border-radius: 1rem;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.notification-header {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f7fafc;
+}
+
+.notification-header h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    color: #1a202c;
+}
+
+.notification-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.mark-all-read-btn {
+    background: none;
+    border: none;
+    color: #3182ce;
+    cursor: pointer;
+    font-size: 0.875rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    transition: background 0.2s;
+}
+
+.mark-all-read-btn:hover {
+    background: rgba(49, 130, 206, 0.1);
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: #718096;
+    cursor: pointer;
+    padding: 0;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.25rem;
+    transition: all 0.2s;
+}
+
+.close-btn:hover {
+    background: #f7fafc;
+    color: #2d3748;
+}
+
+.notification-list {
+    overflow-y: auto;
+    flex: 1;
+}
+
+.no-notifications {
+    padding: 2rem;
+    text-align: center;
+    color: #a0aec0;
+}
+
+.notification-item {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    gap: 1rem;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.notification-item:hover {
+    background: #f7fafc;
+}
+
+.notification-item.unread {
+    background: #ebf8ff;
+}
+
+.notification-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.notification-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.notification-text {
+    margin: 0 0 0.25rem 0;
+    color: #2d3748;
+    font-size: 0.875rem;
+}
+
+.notification-time {
+    font-size: 0.75rem;
+    color: #a0aec0;
+}

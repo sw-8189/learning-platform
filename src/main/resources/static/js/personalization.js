@@ -16,7 +16,7 @@ const personalization = {
         window.addEventListener('storage', this.syncPrivacy);
         this.visibilityChanged = () => {
             if (document.hidden) return;
-            if (this.activeTab === 'course-center' && this.courseTab === 'recommended') {
+            if (this.showingCatalog && this.courseTab === 'recommended') {
                 this.getRecommendedCourses(true);
             } else if (this.activeTab === 'profile' && this.activeSubTab === 'profile-info') this.readProfile();
         };
@@ -35,7 +35,7 @@ const personalization = {
             this.courseRequestId++;
             this.courses = [];
             this.courseTotal = 0;
-            if (this.activeTab === 'course-center') this.getRecommendedCourses();
+            if (this.showingCatalog) this.getRecommendedCourses();
         },
         async getRecommendedCourses(reuse = false) {
             const request = ++this.courseRequestId;
@@ -43,6 +43,7 @@ const personalization = {
             const batchId = reuse ? this.rankingBatch : null;
             this.cardObserver?.disconnect();
             this.rankingMessage = '';
+            this.courseLoading = true;
             if (!reuse) {
                 this.rankingBatch = null;
                 this.courses = [];
@@ -76,13 +77,15 @@ const personalization = {
                     }
                 }
                 this.rankingMessage = '推荐暂时不可用，请稍后重试';
+            } finally {
+                if (request === this.courseRequestId) this.courseLoading = false;
             }
         },
         observeCourses(batch) {
             if (!window.IntersectionObserver || batch !== this.rankingBatch) return;
             this.cardObserver?.disconnect();
             this.cardObserver = new IntersectionObserver((entries, observer) => {
-                if (document.hidden || this.activeTab !== 'course-center' || batch !== this.rankingBatch) return;
+                if (document.hidden || !this.showingCatalog || batch !== this.rankingBatch) return;
                 for (const entry of entries) {
                     if (entry.intersectionRatio < 0.4) continue;
                     observer.unobserve(entry.target);
@@ -105,7 +108,7 @@ const personalization = {
         },
         openRecommendation(course) {
             if (course.reason) this.sendRankingEvent(course.id, 'click');
-            this.viewCourseDetail(course.id, 'course-center');
+            this.viewCourseDetail(course.id, this.activeTab);
         },
         topTopics(weights) {
             return Object.keys(weights).sort((a, b) => weights[b] - weights[a]).slice(0, 5).join('、');

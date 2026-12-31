@@ -1,12 +1,12 @@
 package com.nchu.learningplatform.service;
 
+import com.nchu.learningplatform.dto.CourseScore;
 import com.nchu.learningplatform.dto.RecommendedPage;
 import com.nchu.learningplatform.entity.Course;
 import com.nchu.learningplatform.mapper.ProfileMapper;
 import com.nchu.learningplatform.mapper.RecommendationMapper;
 import java.util.*;
 import java.util.stream.Collectors;
-import com.nchu.learningplatform.service.CourseRanking.Scores;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -55,7 +55,7 @@ public class RecommendationService {
     }
 
     @Transactional
-    public Map<String, List<Scores>> compare(long user, String batch) {
+    public Map<String, List<CourseScore>> compare(long user, String batch) {
         checkBlind(user);
         if (!enabled || !batches.valid(batch, user, profiles.consent(user, true).revision())) {
             throw new NoSuchElementException("推荐已更新");

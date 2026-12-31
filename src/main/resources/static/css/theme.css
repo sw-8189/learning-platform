@@ -1,0 +1,20 @@
+/* 跨页面共享色板，课程图片沿用原资源。 */
+:root {
+    --ink: #162d42;
+    --muted: #53687b;
+    --paper: #f5f8fb;
+    --edge: #dce5ed;
+    --brand: #2058be;
+    --brand-dark: #134291;
+    --tint: #eaf1ff;
+    --jade: #087666;
+}
+:focus-visible { outline: 3px solid #4780d7; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

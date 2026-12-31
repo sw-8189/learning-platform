@@ -1,6 +1,6 @@
 package com.nchu.learningplatform.controller;
 
-import com.nchu.learningplatform.mapper.TrialMapper;
+import com.nchu.learningplatform.service.BlindTrialService;
 import com.nchu.learningplatform.service.ChapterAccess;
 import com.nchu.learningplatform.service.QuestionExperiment;
 import com.nchu.learningplatform.service.RankingExperiment;
@@ -18,7 +18,7 @@ public class ExperimentController {
     private final ChapterAccess access;
     private final RankingExperiment ranking;
     private final QuestionExperiment questions;
-    private final TrialMapper trials;
+    private final BlindTrialService trials;
 
     @PostMapping("/simulation")
     public RankingExperiment.Report simulate(@RequestHeader("Authorization") String token,
@@ -42,7 +42,7 @@ public class ExperimentController {
     @GetMapping("/summary")
     public Map<String, Object> summary(@RequestHeader("Authorization") String token) {
         access.requireAdmin(token);
-        return Map.of("trials", trials.tally(), "tutor", trials.answers());
+        return trials.summary();
     }
 
     @ExceptionHandler({SecurityException.class, IllegalStateException.class, IllegalArgumentException.class})

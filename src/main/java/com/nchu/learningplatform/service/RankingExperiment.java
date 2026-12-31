@@ -1,5 +1,6 @@
 package com.nchu.learningplatform.service;
 
+import com.nchu.learningplatform.dto.CourseScore;
 import com.nchu.learningplatform.dto.LearningProfile;
 import com.nchu.learningplatform.entity.Course;
 import com.nchu.learningplatform.mapper.ExperimentMapper;
@@ -146,7 +147,7 @@ public class RankingExperiment {
         var scores = CourseRanking.rank(pool, joins, profile, cfg.lambda);
         long target = person.events.stream().filter(e -> e.day == cutoff).findFirst().orElseThrow().course.getId();
         for (int i = 0; i < GROUPS.length; i++) {
-            var ids = CourseRanking.top(scores, GROUPS[i]).stream().map(CourseRanking.Scores::courseId).toList();
+            var ids = CourseRanking.top(scores, GROUPS[i]).stream().map(CourseScore::courseId).toList();
             int rank = ids.indexOf(target);
             for (String scope : List.of("整体", person.group, profile.questions().isEmpty() ? "无主题" : "可提取主题")) {
                 totals.computeIfAbsent(scope, k -> new Totals[]{new Totals(),new Totals(),new Totals(),new Totals()})

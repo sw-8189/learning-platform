@@ -40,7 +40,7 @@
                         <div v-for="(name,key) in measures">
                             <h3>{{ name }}</h3>
                             <div class="bar-row" v-for="a in algorithms">
-                                <b>{{ a }}</b><div class="track"><div :class="'bar '+a" :style="{width:pct(stat(a,key).mean)}"></div></div>
+                                <b>{{ a }}</b><progress :class="a" :value="stat(a,key).mean" max="1" :aria-label="labels[a] + name"></progress>
                                 <span>{{ pct(stat(a,key).mean) }} ± {{ pct(stat(a,key).sd) }}</span>
                             </div>
                         </div>
@@ -113,7 +113,7 @@
                 </div>
                 <p>实际参与 {{ total }} 人 · 有效配对 {{ valid }} 人 · 未投票 {{ unfinished }} 人</p>
                 <div class="vote" v-for="(label,key) in voteNames">
-                    <span>{{ label }}</span><div class="track"><div :class="'bar '+key" :style="{width:valid ? pct(votes[key]/valid) : '0%'}"></div></div>
+                    <span>{{ label }}</span><progress :class="key" :value="votes[key]" :max="valid || 1" :aria-label="label"></progress>
                     <b>{{ votes[key] }} 票</b>
                 </div>
                 <h3>参与情况</h3>

@@ -4,311 +4,159 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>学习空间 - 智慧学习平台</title>
+        <link rel="stylesheet" href="/css/theme.css" />
         <link rel="stylesheet" href="/css/style.css" />
+        <link rel="stylesheet" href="/css/workspace/management.css" />
+        <link rel="stylesheet" href="/css/workspace/messages.css" />
+        <link rel="stylesheet" href="/css/workspace/courses.css" />
+        <link rel="stylesheet" href="/css/workspace/community.css" />
         <link rel="stylesheet" href="/css/main.css" />
         <link rel="stylesheet" href="/css/personalization.css" />
         <link rel="stylesheet" href="/css/learning-tools.css" />
-        <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+        <link rel="stylesheet" href="/css/workspace.css" />
+        <script src="/js/vendor/vue-2.6.14.min.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
     </head>
     <body class="gradient-bg">
-        <div id="app" class="app-layout">
-            <!-- Left Sidebar -->
-            <aside class="sidebar glass-sidebar" :class="{collapsed: sidebarCollapsed}">
-                <!-- Top Fixed Area: Brand + Collapse Button -->
-                <div class="sidebar-header">
-                    <div class="nav-brand" @mouseenter="handleBrandHover" @mouseleave="handleBrandLeave">
-                        <span class="brand-logo">📚</span>
-                        <span class="brand-text" v-show="!sidebarCollapsed">智慧学习平台</span>
-                    </div>
-                    <button class="sidebar-toggle" @click="toggleSidebar" :title="sidebarCollapsed ? '展开' : '收起'">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" class="toggle-icon">
-                            <path
-                                d="M3 12h18M3 6h18M3 18h18"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                            />
-                        </svg>
+        <div id="app" class="app-layout" v-cloak>
+            <aside class="rail" :class="{collapsed: sidebarCollapsed}">
+                <div class="rail-head">
+                    <a href="/" class="wordmark"><i><svg aria-hidden="true" width="22" height="22"><use href="/image/icons/learning.svg#book-open"></use></svg></i>智慧学习平台</a>
+                    <button class="rail-toggle" @click="toggleSidebar" :aria-expanded="String(!sidebarCollapsed)"
+                        :title="sidebarCollapsed ? '展开导航' : '收起导航'" aria-controls="workspaceNav">
+                        <svg aria-hidden="true" width="20" height="20"><use href="/image/icons/learning.svg#panel-left"></use></svg>
                     </button>
                 </div>
-
-                <!-- Main Function Area (Scrollable) -->
-                <div class="sidebar-content" ref="sidebarContent">
-                    <!-- Module 1: Personal Info (Parent + Submodules) - Hidden for Admin -->
-                    <div class="sidebar-module" v-if="user.role !== 'ADMIN'">
-                        <div class="module-title" v-show="!sidebarCollapsed">个人信息</div>
-                        <div
-                            class="sidebar-parent"
-                            :class="{expanded: profileExpanded, active: activeTab === 'profile'}"
-                            @click="toggleProfileModule"
-                            @mouseenter="handleParentHover"
-                            @mouseleave="handleParentLeave"
-                        >
-                            <div class="parent-content">
-                                <span class="parent-icon">👤</span>
-                                <span class="parent-text" v-show="!sidebarCollapsed">个人中心</span>
-                                <svg
-                                    class="parent-arrow"
-                                    width="12"
-                                    height="12"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    v-show="!sidebarCollapsed"
-                                >
-                                    <path
-                                        d="M9 18l6-6-6-6"
-                                        stroke="currentColor"
-                                        stroke-width="2"
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                    />
-                                </svg>
-                            </div>
-                        </div>
-                        <transition name="submenu">
-                            <ul class="sidebar-submenu" v-show="profileExpanded && !sidebarCollapsed">
-                                <li
-                                    class="sidebar-subitem"
-                                    :class="{active: activeSubTab === 'profile-info'}"
-                                    @click.stop="switchSubTab('profile-info')"
-                                    @mouseenter="handleSubitemHover"
-                                    @mouseleave="handleSubitemLeave"
-                                >
-                                    <span class="subitem-dot"></span>
-                                    <span class="subitem-text">我的信息</span>
-                                </li>
-                                <li
-                                    class="sidebar-subitem"
-                                    :class="{active: activeSubTab === 'profile-course'}"
-                                    @click.stop="switchSubTab('profile-course')"
-                                    @mouseenter="handleSubitemHover"
-                                    @mouseleave="handleSubitemLeave"
-                                >
-                                    <span class="subitem-dot"></span>
-                                    <span class="subitem-text">我的课程</span>
-                                </li>
-                                <li
-                                    class="sidebar-subitem"
-                                    :class="{active: activeSubTab === 'profile-checkin'}"
-                                    @click.stop="switchSubTab('profile-checkin')"
-                                    @mouseenter="handleSubitemHover"
-                                    @mouseleave="handleSubitemLeave"
-                                >
-                                    <span class="subitem-dot"></span>
-                                    <span class="subitem-text">每日学习打卡</span>
-                                </li>
-                                <li
-                                    class="sidebar-subitem"
-                                    :class="{active: activeSubTab === 'profile-messages'}"
-                                    @click.stop="switchSubTab('profile-messages')"
-                                    @mouseenter="handleSubitemHover"
-                                    @mouseleave="handleSubitemLeave"
-                                >
-                                    <span class="subitem-dot"></span>
-                                    <span class="subitem-text">消息中心</span>
-                                    <span
-                                        v-if="unreadNotificationCount > 0 || unreadMessageCount > 0"
-                                        class="message-badge"
-                                    >
-                                        {{ (unreadNotificationCount + unreadMessageCount) > 99 ? '99+' :
-                                        (unreadNotificationCount + unreadMessageCount) }}
-                                    </span>
-                                </li>
-                            </ul>
-                        </transition>
-                    </div>
-
-                    <button
-                        v-if="user.role !== 'ADMIN'"
-                        class="sidebar-item core-item help-link"
-                        title="帮助中心"
-                        :class="{active: activeTab === 'support'}"
-                        @click="switchTab('support')"
-                    >
-                        <span class="help-symbol">?</span
-                        ><span class="item-text" v-show="!sidebarCollapsed">帮助中心</span>
-                    </button>
-                    <button
-                        v-else
-                        class="sidebar-item core-item help-link"
-                        title="客服收件箱"
-                        @click="openSupportInbox"
-                    >
-                        <span class="help-symbol">?</span
-                        ><span class="item-text" v-show="!sidebarCollapsed">客服收件箱</span>
-                    </button>
-                    <div class="sidebar-divider" v-show="!sidebarCollapsed && user.role !== 'ADMIN'"></div>
-
-                    <!-- Module 2: Core Functions (First-level Menu Items) - Hidden for Admin -->
-                    <div class="sidebar-module core-module" v-if="user.role !== 'ADMIN'">
-                        <div
-                            class="sidebar-item core-item"
-                            :class="{active: activeTab === 'course-center', loading: courseLoading}"
-                            @click="switchTab('course-center')"
-                            @mouseenter="handleCoreItemHover"
-                            @mouseleave="handleCoreItemLeave"
-                        >
-                            <svg class="item-icon" width="18" height="18" viewBox="0 0 24 24" fill="none">
-                                <path
-                                    d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                />
-                                <path
-                                    d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                />
-                            </svg>
-                            <span class="item-text" v-show="!sidebarCollapsed">课程中心</span>
-                            <div class="loading-spinner" v-if="courseLoading && !sidebarCollapsed">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                                    <circle
-                                        cx="12"
-                                        cy="12"
-                                        r="10"
-                                        stroke="url(#spinnerGradient)"
-                                        stroke-width="2"
-                                        stroke-linecap="round"
-                                        stroke-dasharray="31.416"
-                                        stroke-dashoffset="31.416"
-                                    >
-                                        <animate
-                                            attributeName="stroke-dasharray"
-                                            dur="1s"
-                                            values="0 31.416;15.708 15.708;0 31.416;0 31.416"
-                                            repeatCount="indefinite"
-                                        />
-                                        <animate
-                                            attributeName="stroke-dashoffset"
-                                            dur="1s"
-                                            values="0;-15.708;-31.416;-31.416"
-                                            repeatCount="indefinite"
-                                        />
-                                    </circle>
-                                    <defs>
-                                        <linearGradient id="spinnerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                                            <stop offset="0%" class="stop-main" />
-                                            <stop offset="100%" class="stop-light" />
-                                        </linearGradient>
-                                    </defs>
-                                </svg>
-                            </div>
-                        </div>
-                        <div
-                            class="sidebar-item core-item"
-                            :class="{active: activeTab === 'community'}"
-                            @click="switchTab('community')"
-                            @mouseenter="handleCoreItemHover"
-                            @mouseleave="handleCoreItemLeave"
-                        >
-                            <svg class="item-icon" width="18" height="18" viewBox="0 0 24 24" fill="none">
-                                <path
-                                    d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                />
-                            </svg>
-                            <span class="item-text" v-show="!sidebarCollapsed">学习社区</span>
-                        </div>
-                    </div>
-
-                    <!-- 分隔线 -->
-                    <div class="sidebar-divider" v-show="!sidebarCollapsed && user.role === 'ADMIN'"></div>
-
-                    <!-- Module 3: Admin Dashboard (Admin Only) -->
-                    <div class="sidebar-module" v-if="user.role === 'ADMIN'" ref="adminModule">
-                        <div class="module-title" v-show="!sidebarCollapsed">管理功能</div>
-                        <div
-                            class="sidebar-parent"
-                            :class="{expanded: adminExpanded, active: activeTab === 'admin'}"
-                            @click="toggleAdminModule"
-                            @mouseenter="handleParentHover"
-                            @mouseleave="handleParentLeave"
-                        >
-                            <div class="parent-content">
-                                <span class="parent-icon">⚙️</span>
-                                <span class="parent-text" v-show="!sidebarCollapsed">管理后台</span>
-                                <svg
-                                    class="parent-arrow"
-                                    width="12"
-                                    height="12"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    v-show="!sidebarCollapsed"
-                                >
-                                    <path
-                                        d="M9 18l6-6-6-6"
-                                        stroke="currentColor"
-                                        stroke-width="2"
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                    />
-                                </svg>
-                            </div>
-                        </div>
-                        <transition name="submenu">
-                            <ul class="sidebar-submenu" v-show="adminExpanded && !sidebarCollapsed">
-                                <li
-                                    class="sidebar-subitem"
-                                    :class="{active: activeSubTab === 'admin-users'}"
-                                    @click.stop="switchSubTab('admin-users')"
-                                    @mouseenter="handleSubitemHover"
-                                    @mouseleave="handleSubitemLeave"
-                                >
-                                    <span class="subitem-dot"></span>
-                                    <span class="subitem-text">用户管理</span>
-                                </li>
-                                <li
-                                    class="sidebar-subitem"
-                                    :class="{active: activeSubTab === 'admin-courses'}"
-                                    @click.stop="switchSubTab('admin-courses')"
-                                    @mouseenter="handleSubitemHover"
-                                    @mouseleave="handleSubitemLeave"
-                                >
-                                    <span class="subitem-dot"></span>
-                                    <span class="subitem-text">课程管理</span>
-                                </li>
-                                <li
-                                    class="sidebar-subitem"
-                                    :class="{active: activeSubTab === 'admin-statistics'}"
-                                    @click.stop="switchSubTab('admin-statistics')"
-                                    @mouseenter="handleSubitemHover"
-                                    @mouseleave="handleSubitemLeave"
-                                >
-                                    <span class="subitem-dot"></span>
-                                    <span class="subitem-text">数据统计</span>
-                                </li>
-                            </ul>
-                        </transition>
-                    </div>
-                </div>
-
-                <!-- Bottom Fixed Area: Logout + Version Info -->
-                <div class="sidebar-footer">
-                    <button
-                        class="logout-btn"
-                        @click="logout"
-                        @mouseenter="handleLogoutHover"
-                        @mouseleave="handleLogoutLeave"
-                    >
-                        <span v-show="!sidebarCollapsed">退出登录</span>
-                        <span v-show="sidebarCollapsed" title="退出登录">🚪</span>
-                    </button>
-                    <div class="version-info" v-show="!sidebarCollapsed">v1.0.0</div>
+                <nav id="workspaceNav" aria-label="工作区">
+                    <template v-if="user.role === 'ADMIN'">
+                        <p>管理工作台</p>
+                        <button class="rail-link" title="用户管理" aria-label="用户管理" :aria-current="selectedPage === 'admin-users' ? 'page' : null"
+                            @click="switchSubTab('admin-users')">
+                            <svg aria-hidden="true" width="20" height="20"><use href="/image/icons/learning.svg#users"></use></svg><span>用户管理</span>
+                        </button>
+                        <button class="rail-link" title="课程管理" aria-label="课程管理" :aria-current="selectedPage === 'admin-courses' ? 'page' : null"
+                            @click="switchSubTab('admin-courses')">
+                            <svg aria-hidden="true" width="20" height="20"><use href="/image/icons/learning.svg#library-big"></use></svg><span>课程管理</span>
+                        </button>
+                        <button class="rail-link" title="数据统计" aria-label="数据统计" :aria-current="selectedPage === 'admin-statistics' ? 'page' : null"
+                            @click="switchSubTab('admin-statistics')">
+                            <svg aria-hidden="true" width="20" height="20"><use href="/image/icons/learning.svg#chart-no-axes-combined"></use></svg><span>数据统计</span>
+                        </button>
+                        <button class="rail-link" title="客服收件箱" aria-label="客服收件箱" :aria-current="selectedPage === 'profile-messages' ? 'page' : null"
+                            @click="openSupportInbox">
+                            <svg aria-hidden="true" width="20" height="20"><use href="/image/icons/learning.svg#inbox"></use></svg><span>客服收件箱</span>
+                        </button>
+                    </template>
+                    <template v-else>
+                        <p>学习空间</p>
+                        <button class="rail-link" title="学习概览" aria-label="学习概览" :aria-current="selectedPage === 'overview' ? 'page' : null"
+                            @click="switchTab('overview')">
+                            <svg aria-hidden="true" width="20" height="20"><use href="/image/icons/learning.svg#layout-dashboard"></use></svg><span>学习概览</span>
+                        </button>
+                        <button class="rail-link" title="课程中心" aria-label="课程中心" :aria-current="selectedPage === 'course-center' ? 'page' : null"
+                            @click="switchTab('course-center')">
+                            <svg aria-hidden="true" width="20" height="20"><use href="/image/icons/learning.svg#compass"></use></svg><span>课程中心</span>
+                        </button>
+                        <button class="rail-link" title="我的课程" aria-label="我的课程" :aria-current="selectedPage === 'profile-course' ? 'page' : null"
+                            @click="switchSubTab('profile-course')">
+                            <svg aria-hidden="true" width="20" height="20"><use href="/image/icons/learning.svg#book-open-check"></use></svg><span>我的课程</span>
+                        </button>
+                        <button class="rail-link" title="每日学习打卡" aria-label="每日学习打卡" :aria-current="selectedPage === 'profile-checkin' ? 'page' : null"
+                            @click="switchSubTab('profile-checkin')">
+                            <svg aria-hidden="true" width="20" height="20"><use href="/image/icons/learning.svg#calendar-check"></use></svg><span>每日学习打卡</span>
+                        </button>
+                        <button class="rail-link" title="学习社区" aria-label="学习社区" :aria-current="selectedPage === 'community' ? 'page' : null"
+                            @click="switchTab('community')">
+                            <svg aria-hidden="true" width="20" height="20"><use href="/image/icons/learning.svg#messages-square"></use></svg><span>学习社区</span>
+                        </button>
+                        <p>个人空间</p>
+                        <button class="rail-link" title="消息中心" aria-label="消息中心" :aria-current="selectedPage === 'profile-messages' ? 'page' : null"
+                            @click="switchSubTab('profile-messages')">
+                            <svg aria-hidden="true" width="20" height="20"><use href="/image/icons/learning.svg#bell"></use></svg><span>消息中心</span><b v-if="unreadTotal">{{ unreadTotal }}</b>
+                        </button>
+                        <button class="rail-link" title="个人中心" aria-label="个人中心" :aria-current="selectedPage === 'profile-info' ? 'page' : null"
+                            @click="switchSubTab('profile-info')">
+                            <svg aria-hidden="true" width="20" height="20"><use href="/image/icons/learning.svg#user-round"></use></svg><span>个人中心</span>
+                        </button>
+                        <button class="rail-link" title="帮助中心" aria-label="帮助中心" :aria-current="selectedPage === 'support' ? 'page' : null"
+                            @click="switchTab('support')">
+                            <svg aria-hidden="true" width="20" height="20"><use href="/image/icons/learning.svg#circle-question-mark"></use></svg><span>帮助中心</span>
+                        </button>
+                    </template>
+                </nav>
+                <div class="rail-user">
+                    <img :src="user.avatarUrl || '/image/avatar/default-avatar.png'" @error="fallbackAvatar" alt="">
+                    <div><strong>{{ user.username }}</strong><small>{{ user.role === 'ADMIN' ? '管理员' : '学习者' }}</small></div>
+                    <button title="退出登录" aria-label="退出登录" @click="logout"><svg aria-hidden="true" width="18" height="18"><use href="/image/icons/learning.svg#log-out"></use></svg></button>
                 </div>
             </aside>
 
-            <!-- Right Main Content -->
             <main class="main-content" ref="mainContent">
+                <p v-if="startupError" role="alert">无法加载账户信息。<button class="ghost-btn" @click="initialize">重试</button></p>
+                <p v-else-if="!user.role" role="status">正在加载学习空间…</p>
+                <section v-if="activeTab === 'overview' && user.role" class="overview">
+                    <div class="greeting">
+                        <div>
+                            <h1>你好，{{ user.username }}</h1>
+                            <p v-if="enrollmentReady && !enrollmentError">{{ totalStudyTime }} · 已加入 {{ userCourses.length }} 门课程</p>
+                        </div>
+                        <button @click="switchSubTab('profile-messages')" class="quiet-action">
+                            <svg aria-hidden="true" width="18" height="18"><use href="/image/icons/learning.svg#bell"></use></svg>{{ unreadTotal ? unreadTotal + ' 条未读消息' : '消息中心' }}
+                        </button>
+                    </div>
+                    <div class="today-grid">
+                        <section class="resume">
+                            <div class="overview-head">
+                                <h2>{{ nextCourse && nextCourse.lastStudiedAt ? '继续学习' : '我的学习' }}</h2>
+                                <button @click="switchSubTab('profile-course')">我的课程 <svg aria-hidden="true" width="16" height="16"><use href="/image/icons/learning.svg#chevron-right"></use></svg></button>
+                            </div>
+                            <p v-if="!enrollmentReady" role="status">正在读取进度…</p>
+                            <p v-else-if="enrollmentError" role="alert">无法读取进度 <button class="quiet-action" @click="getUserCourses">重试</button></p>
+                            <div class="resume-body" v-else-if="nextCourse">
+                                <img :src="nextCourse.coverUrl" @error="fallbackCourse" alt="">
+                                <div>
+                                    <h3>{{ translateText(nextCourse.title, '课程') }}</h3>
+                                    <div class="resume-progress">
+                                        <span>{{ progressLabel(nextCourse) }}</span>
+                                        <strong>{{ progressPercent(nextCourse) }}%</strong>
+                                    </div>
+                                    <progress :value="nextCourse.completedCount" :max="nextCourse.chapterCount" aria-label="课程进度"></progress>
+                                    <a :href="studyUrl(nextCourse.id)" class="primary-btn"><svg aria-hidden="true" width="16" height="16"><use href="/image/icons/learning.svg#play"></use></svg>{{ studyLabel(nextCourse) }}</a>
+                                </div>
+                            </div>
+                            <div class="resume-body" v-else>
+                                <img src="/image/login-hero.png" alt="">
+                                <div>
+                                    <h3>{{ userCourses.length ? '已选课程暂无公开章节' : '还没有加入课程' }}</h3>
+                                    <button class="primary-btn" @click="switchTab('course-center')">浏览课程 <svg aria-hidden="true" width="16" height="16"><use href="/image/icons/learning.svg#arrow-right"></use></svg></button>
+                                </div>
+                            </div>
+                        </section>
+                        <section class="week">
+                            <div class="overview-head">
+                                <h2>本周学习</h2>
+                                <button @click="switchSubTab('profile-checkin')">学习日历 <svg aria-hidden="true" width="16" height="16"><use href="/image/icons/learning.svg#chevron-right"></use></svg></button>
+                            </div>
+                            <template v-if="checkInSummary">
+                                <ol class="week-days">
+                                    <li v-for="day in weekDays" :key="day.date" :class="{checked: day.checked, today: day.today}"
+                                        :aria-label="day.date + (day.checked ? ' 已打卡' : '')" :aria-current="day.today ? 'date' : null">
+                                        {{ day.label }}<span><template v-if="day.checked"><svg aria-hidden="true" width="16" height="16"><use href="/image/icons/learning.svg#check"></use></svg></template><template v-else>{{ day.number }}</template></span>
+                                    </li>
+                                </ol>
+                                <div class="week-bottom">
+                                    <span><svg aria-hidden="true" width="18" height="18"><use href="/image/icons/learning.svg#flame"></use></svg> 连续打卡 <b>{{ checkInSummary.streakDays }}</b> 天</span>
+                                    <button class="quiet-action" @click="switchSubTab('profile-checkin')">
+                                        {{ checkInSummary.checkedToday ? '今日已打卡' : '去打卡' }}
+                                    </button>
+                                </div>
+                            </template>
+                            <button v-else-if="checkInError" class="quiet-action" @click="loadCheckInSummary">重新加载日历</button>
+                            <p v-else role="status">正在读取打卡记录…</p>
+                        </section>
+                    </div>
+                </section>
                 <section v-if="activeTab === 'support'" class="tab-panel active glass-panel support-panel">
                     <h2 class="panel-title">帮助中心</h2>
                     <div class="support-heading">
@@ -858,19 +706,32 @@
                                     <h4>课程分类分布</h4>
                                     <span>了解学习重点</span>
                                 </div>
-                                <div id="categoryChart" class="learning-chart"></div>
+                                <div v-if="chartsAvailable" id="categoryChart" class="learning-chart"></div>
+                                <div v-else class="chart-fallback">
+                                    <p>图表暂不可用</p>
+                                    <p v-for="(count, name) in learningStats.categoryDistribution" :key="name">
+                                        {{ translateText(name, '未分类') }} · {{ count }} 门
+                                    </p>
+                                </div>
                             </div>
                             <div class="learning-chart-card">
                                 <div class="chart-card-header">
                                     <h4>课程难度分布</h4>
                                     <span>合理安排学习强度</span>
                                 </div>
-                                <div id="levelChart" class="learning-chart"></div>
+                                <div v-if="chartsAvailable" id="levelChart" class="learning-chart"></div>
+                                <div v-else class="chart-fallback">
+                                    <p>图表暂不可用</p>
+                                    <p v-for="(count, name) in learningStats.levelDistribution" :key="name">
+                                        {{ translateText(name, '未分类') }} · {{ count }} 门
+                                    </p>
+                                </div>
                             </div>
                         </div>
                     </div>
 
-                    <div v-if="userCourses.length === 0" class="no-data">
+                    <div v-if="enrollmentError" role="alert">无法读取已选课程 <button class="quiet-action" @click="getUserCourses">重试</button></div>
+                    <div v-else-if="userCourses.length === 0" class="no-data">
                         <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
                             <path
                                 d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9h6m-6 3h6m-6 3h6"
@@ -889,9 +750,9 @@
                             @click="viewCourseDetail(course.id, 'my-courses')"
                         >
                             <div class="course-image">
-                                <img :src="course.coverUrl || '/image/course/default-cover.png'" alt="课程封面" />
+                                <img :src="course.coverUrl || '/image/course/frontend.jpg'" alt="课程封面" @error="fallbackCourse" />
                             </div>
-                            <h3 class="course-title">{{ translateText(course.title, '课程') }}</h3>
+                            <h3 class="course-title"><button type="button" @click.stop="viewCourseDetail(course.id, 'my-courses')">{{ translateText(course.title, '课程') }}</button></h3>
                             <p class="course-description">
                                 {{ translateText(course.description, getCourseSummary(course)) }}
                             </p>
@@ -1058,12 +919,14 @@
                     </div>
                 </section>
 
-                <!-- Course Center -->
-                <section v-show="activeTab === 'course-center'" class="tab-panel active glass-panel">
+                <!-- 概览与课程中心共用一个列表，保持推荐批次、曝光与反馈一致。 -->
+                <section v-show="showingCatalog && user.role" class="tab-panel active glass-panel catalog" :class="{preview: activeTab === 'overview'}">
+                    <div v-if="activeTab === 'overview'" class="overview-head">
+                        <h2>为你推荐</h2>
+                        <button @click="switchTab('course-center')">查看全部 <svg aria-hidden="true" width="16" height="16"><use href="/image/icons/learning.svg#arrow-right"></use></svg></button>
+                    </div>
+                    <template v-else>
                     <h2 class="panel-title">课程中心</h2>
-                    <p class="panel-subtitle">探索丰富的学习资源</p>
-
-                    <!-- Tab Categories -->
                     <div class="form-group">
                         <div class="tab-buttons course-tabs">
                             <button
@@ -1083,8 +946,8 @@
                         </div>
                     </div>
 
-                    <!-- Search Bar -->
-                    <div v-if="courseTab === 'recommended'" class="ranking-status">
+                    </template>
+                    <div v-if="courseTab === 'recommended'" v-show="activeTab !== 'overview' || rankingMessage" class="ranking-status">
                         <span role="status">{{ rankingMessage }}</span>
                         <button type="button" @click="getRecommendedCourses()">
                             <svg aria-hidden="true" width="16" height="16"><use href="/image/icons/learning.svg#rotate-ccw" /></svg>
@@ -1099,7 +962,7 @@
                                 v-model="keyword"
                                 class="search-input"
                                 placeholder="请输入课程名称"
-                                @keyup.enter="queryCourses"
+                                @keyup.enter="searchCourses"
                             />
                             <select v-model="searchLearningPreference" class="search-select">
                                 <option value="">全部学习偏好</option>
@@ -1128,13 +991,15 @@
                                 <option value="学术深造">学术深造</option>
                                 <option value="兴趣爱好">兴趣爱好</option>
                             </select>
-                            <button type="button" @click="queryCourses" class="search-btn-primary">搜索</button>
+                            <button type="button" @click="searchCourses" class="search-btn-primary">搜索</button>
                             <button type="button" @click="resetSearch" class="search-btn-reset">重置</button>
                         </div>
                     </div>
 
                     <!-- Course List -->
-                    <div v-if="courses.length === 0" class="no-data">
+                    <div v-if="courseLoading && !courses.length" class="no-data" role="status">正在加载课程…</div>
+                    <div v-else-if="courseTab === 'all' && catalogError" role="alert">{{ catalogError }} <button class="ghost-btn" @click="queryCourses">重试</button></div>
+                    <div v-else-if="courses.length === 0 && !rankingMessage" class="no-data">
                         <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
                             <path
                                 d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9h6m-6 3h6m-6 3h6"
@@ -1147,16 +1012,16 @@
 
                     <div v-else class="card-grid">
                         <div
-                            v-for="course in courses"
+                            v-for="course in (activeTab === 'overview' ? courses.slice(0, 3) : courses)"
                             :key="course.id"
                             class="feature-card course-card"
                             :data-recommendation="course.reason ? course.id : null"
                             @click="openRecommendation(course)"
                         >
                             <div class="course-image">
-                                <img :src="course.coverUrl || '/image/course/default-cover.png'" alt="课程封面" />
+                                <img :src="course.coverUrl || '/image/course/frontend.jpg'" alt="课程封面" @error="fallbackCourse" />
                             </div>
-                            <h3 class="course-title">{{ translateText(course.title, '课程') }}</h3>
+                            <h3 class="course-title"><button type="button" @click.stop="openRecommendation(course)">{{ translateText(course.title, '课程') }}</button></h3>
                             <p class="course-description">
                                 {{ translateText(course.description, getCourseSummary(course)) }}
                             </p>
@@ -1191,7 +1056,7 @@
                     </div>
 
                     <!-- Pagination -->
-                    <div v-if="courseTotal > 0" class="pagination-container">
+                    <div v-if="courseTotal > 0 && activeTab === 'course-center'" class="pagination-container">
                         <div class="pagination-info">共 {{ courseTotal }} 门课程</div>
                         <div class="pagination-controls">
                             <button
@@ -1202,7 +1067,7 @@
                             >
                                 &lt;
                             </button>
-                            <template v-for="p in getPageNumbers()">
+                            <template v-for="(p, index) in getPageNumbers()">
                                 <button
                                     v-if="p !== '...'"
                                     :key="p"
@@ -1212,7 +1077,7 @@
                                 >
                                     {{ p }}
                                 </button>
-                                <span v-else :key="'ellipsis-' + p" class="pagination-ellipsis">...</span>
+                                <span v-else :key="'ellipsis-' + index" class="pagination-ellipsis">...</span>
                             </template>
                             <button
                                 @click="changePage(page + 1)"
@@ -1537,7 +1402,7 @@
                             </div>
 
                             <h1 class="post-detail-title">{{ translateText(postDetail.title, '学习讨论') }}</h1>
-                            <div class="post-detail-content-text" v-html="formatDescription(postDetail.content)"></div>
+                            <div class="post-detail-content-text" v-text="postDetail.content"></div>
 
                             <div class="post-tags" v-if="postDetail.tags">
                                 <span v-for="tag in parseTags(postDetail.tags)" :key="tag" class="post-tag"
@@ -1711,7 +1576,7 @@
                                             >
                                         </div>
                                     </div>
-                                    <div class="comment-content" v-html="formatDescription(comment.content)"></div>
+                                    <div class="comment-content" v-text="comment.content"></div>
 
                                     <!-- Reply列表 -->
                                     <div v-if="comment.replies && comment.replies.length > 0" class="replies-list">
@@ -1727,7 +1592,7 @@
                                                 <span class="reply-author">{{ reply.username }}</span>
                                                 <span
                                                     class="reply-text"
-                                                    v-html="formatDescription(reply.content)"
+                                                    v-text="reply.content"
                                                 ></span>
                                                 <span class="reply-time">{{ formatTime(reply.createTime) }}</span>
                                             </div>
@@ -1797,7 +1662,7 @@
                             <p>加载中…</p>
                         </div>
                         <div v-else-if="notifications.length === 0" class="empty-state">
-                            <img src="/image/learning-path.png" alt="暂无数据" class="empty-illustration" />
+                            <svg aria-hidden="true" width="36" height="36"><use href="/image/icons/learning.svg#inbox"></use></svg>
                             <p>暂无通知</p>
                         </div>
                         <div v-else class="notifications-list">
@@ -1886,7 +1751,7 @@
                                 <p>加载中…</p>
                             </div>
                             <div v-else-if="conversations.length === 0" class="empty-state">
-                                <img src="/image/learning-path.png" alt="暂无数据" class="empty-illustration" />
+                                <svg aria-hidden="true" width="36" height="36"><use href="/image/icons/learning.svg#inbox"></use></svg>
                                 <p>暂无会话，可搜索用户发起私信。</p>
                             </div>
                             <div v-else class="conversations-list">
@@ -1959,7 +1824,7 @@
                     </div>
                     <div v-else>
                         <div v-if="!adminUsers.length" class="admin-empty-state">
-                            <img src="/image/learning-path.png" alt="暂无数据" class="empty-illustration" />
+                            <svg aria-hidden="true" width="36" height="36"><use href="/image/icons/learning.svg#inbox"></use></svg>
                             <p>暂无用户</p>
                         </div>
                         <div v-else class="admin-card-list">
@@ -2137,7 +2002,7 @@
                     </div>
                     <div v-else>
                         <div v-if="!adminCourses.length" class="admin-empty-state">
-                            <img src="/image/learning-path.png" alt="暂无课程" class="empty-illustration" />
+                            <svg aria-hidden="true" width="36" height="36"><use href="/image/icons/learning.svg#inbox"></use></svg>
                             <p>暂无课程</p>
                         </div>
                         <div v-else class="admin-card-list course-card-list">
@@ -2324,7 +2189,8 @@
                                 <p class="stat-value">{{ adminStatistics.totalComments || 0 }}</p>
                             </div>
                         </div>
-                        <!-- 第一行：Course Category & Difficulty分布 -->
+                        <p v-if="!chartsAvailable" class="chart-fallback">图表暂不可用，请检查网络后刷新。</p>
+                        <template v-else>
                         <div class="admin-chart-row">
                             <div class="admin-chart-container half">
                                 <div id="adminCategoryChart" class="chart-distribution"></div>
@@ -2346,6 +2212,7 @@
                         <div class="admin-chart-container">
                             <div id="adminPopularCourseChart" class="chart-popular"></div>
                         </div>
+                        </template>
                     </div>
                     <div v-else class="admin-empty-state">
                         <p>暂无统计数据</p>
@@ -2886,7 +2753,7 @@
                                     stroke-linejoin="round"
                                 />
                             </svg>
-                            {{ courseDetailSource === 'my-courses' ? '返回我的课程' : '返回课程中心' }}
+                            {{ courseDetailSource === 'overview' ? '返回学习概览' : courseDetailSource === 'my-courses' ? '返回我的课程' : '返回课程中心' }}
                         </button>
                     </div>
 
@@ -2899,7 +2766,7 @@
                         <!-- 课程头部信息 -->
                         <div class="course-detail-hero">
                             <div class="course-detail-cover">
-                                <img :src="courseDetail.coverUrl || '/image/course/default-cover.png'" alt="课程封面" />
+                                <img :src="courseDetail.coverUrl || '/image/course/frontend.jpg'" alt="课程封面" />
                             </div>
                             <div class="course-detail-info">
                                 <h1 class="course-detail-title">{{ translateText(courseDetail.title, '课程') }}</h1>
@@ -2997,7 +2864,7 @@
                                             <img
                                                 :src="image"
                                                 :alt="translateText(courseDetail.title, '课程') + ' 图集 ' + (index + 1)"
-                                                @error="handleImageError"
+                                                @error="fallbackCourse"
                                             />
                                             <span class="course-gallery-zoom">查看大图</span>
                                         </div>
@@ -3020,7 +2887,7 @@
                             <h2 class="section-title">课程介绍</h2>
                             <div
                                 class="section-content"
-                                v-html="formatDescription(courseDetail.detailDescription)"
+                                v-text="courseDetail.detailDescription"
                             ></div>
                         </div>
 
@@ -3052,7 +2919,7 @@
                                     <h3 class="teacher-name">{{ translateText(courseDetail.teacher, '讲师') }}</h3>
                                     <div
                                         class="section-content"
-                                        v-html="formatDescription(courseDetail.teacherIntro)"
+                                        v-text="courseDetail.teacherIntro"
                                     ></div>
                                 </div>
                             </div>
@@ -3062,7 +2929,7 @@
                     <div v-else class="error-container">
                         <p>课程详情加载失败，请稍后重试。</p>
                         <button @click="backToCourseCenter" class="primary-btn">
-                            {{ courseDetailSource === 'my-courses' ? '返回我的课程' : '返回课程中心' }}
+                            {{ courseDetailSource === 'overview' ? '返回学习概览' : courseDetailSource === 'my-courses' ? '返回我的课程' : '返回课程中心' }}
                         </button>
                     </div>
                 </section>
@@ -3184,7 +3051,7 @@
 
             <!-- 图片查看模态框 -->
             <div
-                v-if="viewingImage && typeof viewingImage === 'string' && viewingImage.trim() && viewingImage.trim() !== 'null' && viewingImage.trim() !== 'undefined' && viewingImage.trim() !== ''"
+                v-if="viewingImage"
                 class="image-modal preview-overlay"
                 @click.self="closeImageModal"
                 @keydown.esc="closeImageModal"
@@ -3200,7 +3067,7 @@
                     >
                         ×
                     </button>
-                    <img :src="viewingImage" alt="课程图片" @error="handleImageError" @load="handleImageLoad" />
+                    <img :src="viewingImage" alt="课程图片" @error="closeImageModal" />
                 </div>
             </div>
         </div>
@@ -3208,6 +3075,13 @@
         <script src="/js/platform-text.js"></script>
         <script src="/js/learning-tools.js"></script>
         <script src="/js/personalization.js"></script>
+        <script src="/js/workspace/account.js"></script>
+        <script src="/js/workspace/study.js"></script>
+        <script src="/js/workspace/catalog.js"></script>
+        <script src="/js/workspace/community.js"></script>
+        <script src="/js/workspace/messages.js"></script>
+        <script src="/js/workspace/admin.js"></script>
+        <script src="/js/workspace/overview.js"></script>
         <script src="/js/main-app.js"></script>
     </body>
 </html>

@@ -26,7 +26,7 @@
             (#{id},#{s.courseId},#{n}+1,#{s.linked},#{s.popular},#{s.tags},#{s.behavior},#{s.reason})
         </foreach>
     </insert>
-    <select id="scores" resultType="com.nchu.learningplatform.service.CourseRanking$Scores">
+    <select id="scores" resultType="com.nchu.learningplatform.dto.CourseScore">
         SELECT course_id,popular,tag_score,behavior_score,score,reason_type
         FROM recommendation_item WHERE batch_id=#{id}
     </select>

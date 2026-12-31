@@ -88,3 +88,29 @@
 .password-toggle.is-visible .eye-hide {
     display: block;
 }
+
+.login-container { padding: 48px 20px; }
+.login-content {
+    max-width: 980px;
+    gap: 0;
+    overflow: hidden;
+    border: 1px solid var(--edge);
+    border-radius: 8px;
+    background: white;
+    padding: 0;
+}
+.login-image { align-self: stretch; position: relative; }
+.login-image img { position: absolute; inset: 0; height: 100%; object-fit: cover; border-radius: 0; box-shadow: none; }
+.login-form-container { min-width: 0; }
+.login-card { padding: 48px 42px; border: none; }
+.login-card .card-header { text-align: left; }
+.login-card .form-title { color: var(--ink); font-size: 26px; }
+.login-card .form-subtitle { color: var(--muted); font-size: 15px; }
+.login-card .form-input { min-width: 0; max-width: none; }
+.login-card .btn-primary { width: 100%; }
+.login-card .form-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 14px; }
+@media (max-width: 900px) {
+    .login-content { max-width: 460px; }
+    .login-container { padding: 32px 14px; }
+    .login-card { padding: 30px 22px; }
+}

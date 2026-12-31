@@ -1,5 +1,6 @@
 package com.nchu.learningplatform.service;
 
+import com.nchu.learningplatform.dto.CourseScore;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nchu.learningplatform.dto.LearningProfile;
@@ -35,6 +36,22 @@ public class BlindTrialService {
     }
     public record Pair(List<Card> left, List<Card> right) {}
     public record View(String code, String state, Pair pair, String choice, Integer rating, String suggestion) {}
+
+    @Transactional(readOnly = true)
+    public Map<String, Object> summary() {
+        return Map.of("trials", trials.tally(), "tutor", trials.answers());
+    }
+
+    @Transactional
+    public void rateCitation(long user, String request, Boolean supported) {
+        access.requireParticipant(user);
+        if (supported == null) throw new IllegalArgumentException("请选择一项");
+        // 与结束体验共用同一行锁，防止已经关闭的配对再写入评价。
+        var trial = trials.current(user);
+        if (trial == null || !"STARTED".equals(trial.state())) throw new IllegalStateException("当前体验已结束");
+        trials.citation(user, request, supported);
+        if (!trials.hasCitation(user, request)) throw new IllegalStateException("当前体验没有这条回答");
+    }
 
     @Transactional
     public View open(long user, boolean begin, boolean pair) {
@@ -83,7 +100,7 @@ public class BlindTrialService {
         trials.pair(user, state, revision, snapshot, "hybrid-v1;days=" + profiles.halfLifeDays() + ";lambda=" + lambda);
     }
 
-    private List<Card> cards(List<CourseRanking.Scores> scores, Map<Long, Course> courses) {
+    private List<Card> cards(List<CourseScore> scores, Map<Long, Course> courses) {
         return scores.stream().map(row -> {
             var c = courses.get(row.courseId());
             return new Card(c.getId(), c.getTitle(), c.getLevel(), c.getCategory(), c.getCoverUrl(),

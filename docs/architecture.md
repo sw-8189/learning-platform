@@ -29,11 +29,18 @@ Java 根包为 `com.nchu.learningplatform`，业务调用方向为 Controller �
 | `index.html`、`learning-path.html` | 公共样式 `css/style.css`、公共脚本 `js/script.js` |
 | `login.html` | `css/login.css`、`js/login.js` |
 | `register.html`、`forgot-password.html` | 共享 `css/register.css`，分别使用 `js/register.js`、`js/forgot-password.js` |
-| `main.html` | `css/main.css`、`css/learning-tools.css`、`js/main-app.js`、`js/learning-tools.js` |
+| `main.html` | `css/main.css`、`css/workspace.css`、`css/workspace/`、`js/main-app.js`、`js/workspace/`、`js/learning-tools.js`、`js/personalization.js` |
 | `admin.html` | `css/admin.css`、`js/admin.js` |
 | `chapters.html`、`classroom.html` | 共用 `css/chapters.css`、`js/chapter-api.js`，分别使用 `js/chapters.js`、`js/classroom.js` |
 
 保留 Vue 声明式模板、条件渲染、事件方法绑定和插值。不要在 HTML 写脚本、样式块、style 属性、原生事件处理器或多语句表达式。状态样式用 class 切换。公共工具先加载，页面脚本最后加载；主界面先加载学习工具模块，再创建 Vue 实例。文字兼容映射见 `js/platform-text.js`。
+
+### 学习空间模块
+
+- `css/theme.css` 定义公共颜色、焦点与减少动画规则。`css/workspace.css` 管理导航、学习概览与窄屏布局，课程、社区、消息、后台的样式分别放在 `css/workspace/`。
+- `main.html` 保留 Vue 2 模板；`js/main-app.js` 仅负责初始化、页面切换、图表尺寸及返回时刷新。每个 `js/workspace/` 模块通过 Vue mixin 提供自己的状态、派生字段与方法，模块加载在入口之前。不要重复定义同名方法。
+- `account` 管理资料，`study` 管理学习统计和打卡，`catalog` 管理选课、筛选和详情，`overview` 从已选课程与服务端日历派生概览。`community`、`messages` 和 `admin` 分别维护社区、消息和后台。
+- 概览与课程中心复用推荐列表和曝光监听器。只有实际显示的课程才计曝光；推荐授权和批次失效仍由 `personalization.js` 处理。管理员不加载学员推荐。
 
 ## 课程与进度
 

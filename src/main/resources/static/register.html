@@ -4,33 +4,23 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>智慧学习平台 - 用户注册</title>
+        <link rel="stylesheet" href="/css/theme.css" />
         <link rel="stylesheet" href="/css/style.css" />
         <link rel="stylesheet" href="/css/register.css" />
-        <link
-            rel="icon"
-            href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>"
-        />
     </head>
     <body class="register-page">
         <!-- 导航栏：注册页只保留返回首页 -->
         <nav class="navbar">
             <div class="nav-container">
-                <div class="nav-brand">
-                    <div class="logo">
-                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-                            <rect width="32" height="32" rx="8" fill="#3182ce" />
-                            <path d="M8 10h16v2H8v-2zm0 4h16v2H8v-2zm0 4h12v2H8v-2z" fill="white" />
-                            <circle cx="24" cy="8" r="3" fill="#ed8936" />
-                        </svg>
-                    </div>
-                    <span class="brand-text">智慧学习平台</span>
-                </div>
+                <a class="nav-brand" href="/index.html">
+                        <span class="logo"><svg aria-hidden="true" width="22" height="22"><use href="/image/icons/learning.svg#book-open"></use></svg></span>
+                        <span class="brand-text">智慧学习平台</span>
+                    </a>
 
                 <ul class="nav-menu" id="navMenu">
                     <li><a href="index.html" class="nav-link">返回首页</a></li>
                 </ul>
 
-                <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
             </div>
         </nav>
 
@@ -576,69 +566,15 @@
             </div>
         </main>
 
-        <footer class="footer">
+        <footer class="site-foot">
             <div class="container">
-                <div class="footer-content">
-                    <div class="footer-section">
-                        <h3 class="footer-title">智慧学习平台</h3>
-                        <p class="footer-desc">致力于为全球学习者提供优质的在线教育服务，让知识触手可及。</p>
-                    </div>
-
-                    <div class="footer-section">
-                        <h4 class="footer-subtitle">联系我们</h4>
-                        <div class="contact-info">
-                            <p>📞 客服热线：400-123-4567</p>
-                            <p>📧 邮箱：service@example.com</p>
-                            <p>🕒 服务时间：9:00-21:00</p>
-                        </div>
-                    </div>
-
-                    <div class="footer-section">
-                        <h4 class="footer-subtitle">重要链接</h4>
-                        <ul class="footer-links">
-                            <li>
-                                <a
-                                    href="https://www.nchu.edu.cn/"
-                                    class="footer-link"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    >关于我们</a
-                                >
-                            </li>
-                            <li>
-                                <a
-                                    href="https://www.nchu.edu.cn/"
-                                    class="footer-link"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    >用户协议</a
-                                >
-                            </li>
-                            <li>
-                                <a
-                                    href="https://www.nchu.edu.cn/"
-                                    class="footer-link"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    >隐私政策</a
-                                >
-                            </li>
-                            <li>
-                                <a
-                                    href="https://www.nchu.edu.cn/"
-                                    class="footer-link"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    >合作院校</a
-                                >
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="footer-bottom">
-                    <p class="copyright">© 2025 智慧学习平台. 保留所有权利.</p>
-                </div>
+                <strong>智慧学习平台</strong>
+                <nav aria-label="页脚导航">
+                    <a href="/index.html">首页</a>
+                    <a href="/learning-path.html">学习路径</a>
+                    <a href="/login.html">登录</a>
+                    <a href="/register.html">注册</a>
+                </nav>
             </div>
         </footer>
 

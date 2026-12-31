@@ -1,11 +1,11 @@
 :root {
     font-family: 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif;
-    color: #192e43;
-    background: #f5f8fb;
-    --line: #dce4ed;
+    color: var(--ink);
+    background: var(--paper);
+    --line: var(--edge);
     --muted: #526a7c;
-    --accent: #1762a6;
-    --green: #087a65;
+    --accent: var(--brand);
+    --green: var(--jade);
 }
 * {
     box-sizing: border-box;
@@ -223,7 +223,7 @@ h2 {
     background: #f6f9fd;
 }
 .outline .selected {
-    background: #edf6ff;
+    background: var(--tint);
     border-left-color: var(--accent);
     color: var(--accent);
 }
@@ -415,6 +415,10 @@ input[type='checkbox'] {
     width: 15px;
     height: 15px;
 }
+.reader {
+    background: white;
+    border-top: 3px solid var(--brand);
+}
 .reader h2 {
     margin: 14px 0 20px;
     font-size: 26px;
@@ -430,7 +434,9 @@ input[type='checkbox'] {
     font-size: 19px;
     line-height: 1.5;
     margin: 28px 0 12px;
-    color: #174262;
+    color: var(--ink);
+    border-left: 3px solid var(--jade);
+    padding-left: 12px;
 }
 .prose h3:first-child {
     margin-top: 18px;
@@ -448,7 +454,8 @@ input[type='checkbox'] {
     overflow-x: auto;
     border-radius: 6px;
     border-left: 3px solid var(--accent);
-    background: #f2f6fa;
+    background: #f1f6fc;
+    font-family: Consolas, monospace;
     line-height: 1.65;
     font-size: 14px;
     tab-size: 4;

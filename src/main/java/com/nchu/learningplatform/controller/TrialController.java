@@ -4,7 +4,6 @@ import com.nchu.learningplatform.service.BlindTrialService;
 import com.nchu.learningplatform.service.ChapterAccess;
 import com.nchu.learningplatform.service.ResearchAccess;
 import java.util.Map;
-import com.nchu.learningplatform.mapper.TrialMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,18 +15,13 @@ public class TrialController {
     private final ChapterAccess access;
     private final ResearchAccess research;
     private final BlindTrialService trials;
-    private final TrialMapper data;
 
     public record Citation(Boolean supported) {}
 
     @PutMapping("/citations/{id}")
     public Map<String, Boolean> citation(@RequestHeader("Authorization") String token, @PathVariable String id,
                          @RequestBody Citation feedback) {
-        long user = access.signedIn(token);
-        research.requireParticipant(user);
-        if (feedback.supported() == null) throw new IllegalArgumentException("请选择一项");
-        data.citation(user, id, feedback.supported());
-        if (!data.hasCitation(user, id)) throw new IllegalStateException("当前体验已结束");
+        trials.rateCitation(access.signedIn(token), id, feedback.supported());
         return Map.of("saved", true);
     }
 

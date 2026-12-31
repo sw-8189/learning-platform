@@ -33,7 +33,6 @@ const learningTools = {
         openSupportInbox() {
             this.setMessageTab('messages');
             this.switchSubTab('profile-messages');
-            this.loadConversations();
         },
         setMessageTab(tab) {
             this.messagesActiveTab = tab;

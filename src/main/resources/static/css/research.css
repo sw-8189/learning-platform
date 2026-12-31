@@ -68,11 +68,10 @@ th { color: #365465; background: #f0f5f7; font-weight: 600; }
 }
 .bar-row span { text-align: right; }
 .vote { grid-template-columns: 78px minmax(0,1fr) 82px; font-size: 15px; }
-.track { height: 13px; background: #eef3f5; overflow: hidden; border-radius: 2px; }
-.bar { height: 100%; background: #607587; }
-.B, .TIE { background: #b76a1d; }
-.C { background: #2179bc; }
-.D { background: #0b8971; }
+progress { width: 100%; height: 13px; accent-color: #607587; }
+.B, .TIE { accent-color: #b76a1d; }
+.C { accent-color: #2179bc; }
+.D { accent-color: #0b8971; }
 .pair { grid-template-columns: repeat(2,minmax(0,1fr)); margin-block: 20px; }
 .pair > section { border-top: 2px solid #acc0ce; padding-top: 12px; min-width: 0; }
 .course { display: flex; align-items: flex-start; gap: 12px; padding: 15px 0; border-top: 1px solid #dce6ec; overflow-wrap: anywhere; }

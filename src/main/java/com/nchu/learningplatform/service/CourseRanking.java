@@ -1,15 +1,15 @@
 package com.nchu.learningplatform.service;
 
+import com.nchu.learningplatform.dto.CourseScore;
 import com.nchu.learningplatform.dto.LearningProfile;
 import com.nchu.learningplatform.entity.Course;
 import java.util.*;
 
 /** All four scores use exactly the same candidate and signal snapshot. */
 public final class CourseRanking {
-    public record Scores(long courseId, double popular, double tags, double behavior, double linked, String reason) {}
     private record Candidate(long id, int tags, Set<String> labels) {}
 
-    public static List<Scores> rank(List<Course> courses, Map<Long, Long> joins, LearningProfile profile, double lambda) {
+    public static List<CourseScore> rank(List<Course> courses, Map<Long, Long> joins, LearningProfile profile, double lambda) {
         var preferences = new HashSet<String>();
         CourseTags.addExpandedTags(preferences, profile.preference());
         CourseTags.addExpandedTags(preferences, profile.interest());
@@ -23,7 +23,7 @@ public final class CourseRanking {
         Map<String, Double> questions = profile.enabled() ? profile.questions() : Map.of();
         boolean behavior = candidates.stream().anyMatch(c -> similarity(c.labels(), profile.recent()) > 0);
         boolean linked = lambda > 0 && candidates.stream().anyMatch(c -> similarity(c.labels(), questions) > 0);
-        List<Scores> result = new ArrayList<>();
+        List<CourseScore> result = new ArrayList<>();
         for (var c : candidates) {
             double popular = (double) joins.getOrDefault(c.id(), 0L) / maxJoins;
             double tags = maxTags == 0 ? 0 : (double) c.tags() / maxTags;
@@ -45,22 +45,22 @@ public final class CourseRanking {
             if (linked && lambda * topic > mixedContribution(tags, recent, popular, signals)) {
                 reason = "与你的提问主题相关：" + best(c.labels(), questions);
             }
-            result.add(new Scores(c.id(), popular, tags, mixed, score, reason));
+            result.add(new CourseScore(c.id(), popular, tags, mixed, score, reason));
         }
-        result.sort(Comparator.comparingDouble(Scores::linked).reversed().thenComparingLong(Scores::courseId));
+        result.sort(Comparator.comparingDouble(CourseScore::linked).reversed().thenComparingLong(CourseScore::courseId));
         return result;
     }
 
-    public static List<Scores> top(List<Scores> rows, String group) {
-        java.util.function.ToDoubleFunction<Scores> key = switch (group) {
-            case "A" -> Scores::popular;
-            case "B" -> Scores::tags;
-            case "C" -> Scores::behavior;
-            case "D" -> Scores::linked;
+    public static List<CourseScore> top(List<CourseScore> rows, String group) {
+        java.util.function.ToDoubleFunction<CourseScore> key = switch (group) {
+            case "A" -> CourseScore::popular;
+            case "B" -> CourseScore::tags;
+            case "C" -> CourseScore::behavior;
+            case "D" -> CourseScore::linked;
             default -> throw new IllegalArgumentException("未知排序组");
         };
         return rows.stream().sorted(Comparator.comparingDouble(key).reversed()
-            .thenComparingLong(Scores::courseId)).limit(5).toList();
+            .thenComparingLong(CourseScore::courseId)).limit(5).toList();
     }
 
     private static double mixedContribution(double tags, double recent, double popular, int count) {
